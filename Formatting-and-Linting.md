@@ -1,0 +1,95 @@
+Normative source: [docs/howto/03-format-code.md](https://github.com/victorKariuki/Asili/blob/main/docs/howto/03-format-code.md) · [docs/howto/04-validate-docs.md](https://github.com/victorKariuki/Asili/blob/main/docs/howto/04-validate-docs.md) · linter source: [pata/lint/src/rules/](https://github.com/victorKariuki/Asili/tree/main/pata/lint/src/rules)
+
+# Formatting and Linting
+
+Three separate tools cover code quality: `pata nadhifu` (formatter), `pata-lint` (style/best-practice linter, also wired into diagnostics via Mwalimu), and `pata thibitisha` (CI-style publishing gate).
+
+## `pata nadhifu` — formatter
+
+```bash
+pata nadhifu              # format whole project in place
+pata nadhifu src/kuu.as   # format one file
+pata nadhifu --kagua      # check mode: no writes, exit 1 if unformatted
+```
+
+Write mode prints `imekamilika: mafaili N yalikaguliwa, M yamebadilishwa`. Check mode prints `sawa: mafaili yote N yako katika muundo sahihi` (exit 0) or `format haijafuata viwango: mafaili N/M` (exit 1) — use check mode in CI.
+
+### How it actually works
+
+`pata nadhifu` is **token-stream-driven, not AST-based** (`pata/fmt/src/format.rs`): it re-tokenizes the input via `tokenize_with_trivia` (capturing comments as trivia, since they aren't part of the AST) and re-emits tokens with layout rules driven by token kind and brace/paren nesting depth. A full CST/lossless-syntax-tree rewrite was rejected because AST nodes only carry a start line/column today, not an end span — span-slicing the original source isn't viable without a larger AST change.
+
+On a lex error (e.g. an unterminated string), it **falls back to returning the input unchanged** rather than panicking or producing a mangled partial rewrite — `pata nadhifu` is meant to be safe to run on in-progress, possibly-invalid source.
+
+**Status: known limitation** — because it's a line/token-level text transform rather than a true AST pretty-printer, it can misjudge indentation in some cases (e.g. may strip meaningful leading whitespace inside a function body on some inputs) and, per its own source comments, can corrupt string literals containing `{`/`}`/`,` via blind brace/comma replacement. **Review the diff after running it**, especially on files with such string content.
+
+`pata thibitisha` requires the project to already be in canonical format — if it fails with `mafaili hayajafuata muundo sahihi: tumia \`pata nadhifu\` kwanza`, run `pata nadhifu` first.
+
+---
+
+## `pata-lint` — linter
+
+Runs standalone (`pata-lint <path>`) or via `pata_lint::lint_source` — also invoked as part of Mwalimu's on-type diagnostics (lex/parse/semantic/**lint** all run on each edit) and as part of `pata thibitisha`'s pipeline indirectly through the compile step.
+
+```bash
+pata-lint src/kuu.as
+pata-lint .                # recurse a directory (skips kilele/)
+pata-lint --makosa-tu src/ # errors only, suppress lint-stage warnings
+```
+
+`.asi` interface-stub files are always skipped by directory recursion — they're bare signatures for `InterfaceRegistry`'s lenient line-based reader, not full `.as` grammar, so the real parser would always reject them.
+
+### The real rule set (7 rules)
+
+Sourced directly from `pata/lint/src/rules/{naming,style,best_practices}.rs` — `lib.rs` wires all three modules into `lint_source`.
+
+| Rule ID | File | What it checks | Message (Swahili) |
+|---|---|---|---|
+| `LINT001` | `naming.rs` | Function name isn't `snake_case` and isn't Swahili (has a non-ASCII char) | `jina la kazi '<name>' linapaswa kuwa snake_case au Kiswahili` |
+| `LINT002` | `naming.rs` | Struct name isn't `PascalCase` | `jina la umbo '<name>' linapaswa kuwa PascalCase` |
+| `LINT003` | `naming.rs` | Constant name isn't `UPPER_CASE` | `jina la thabiti '<name>' linapaswa kuwa UPPER_CASE` |
+| `LINT101` | `style.rs` | Function body has more than 50 statements | `kazi '<name>' ina kauli <N> — fikiria kuigawanya` |
+| `LINT201` | `best_practices.rs` | A string literal appears **more than once** (genuine repetition, not just >5 literals total) — top 5 repeated literals summarized | `maneno <N> yanarudiwa bila kubadilika — fikiria kuyafanya thabiti: "<lit>" x<n>, ...` |
+| `LINT202` | `best_practices.rs` | Public-looking function (excludes `kuu` and anything starting `test_`) has no `#` doc comment line directly above it (skipping over `#[...]` attribute lines) | `kazi '<name>' haina maelezo (doc comment)` |
+| `LINT203` | `best_practices.rs` | File has `leta` imports but zero functions | `faili lina leta lakini hakuna kanuni inayoyatumia` |
+
+Notes on real behavior, not just intent:
+
+- **LINT201 was previously broken** and is a good example of why to trust source over docs: it used to count *all* string literals in a file and flag anything over 5 as "repeated," even when none actually repeated (common in demo/fixture code with many distinct one-off messages). It was fixed to genuinely check for repetition — the current source reflects the fix.
+- **LINT001**'s "Swahili" check is just "contains a non-ASCII character," not a real dictionary/language check.
+- Per `implementation-status.md`, the other rules (naming LINT001-003, length LINT101, docs LINT202, unused-imports LINT203) "haven't had the same scrutiny" as the LINT201 fix — treat them as real but not battle-tested.
+
+---
+
+## `pata thibitisha` — verification gate
+
+```bash
+pata thibitisha
+pata thibitisha --kiwango-cha-jaribio 80   # opt-in test-coverage ratio check, 0-100
+```
+
+Success: `thibitisha: sawa`, exit 0. Failure: exit 1, message names the first problem found.
+
+### What it checks today (confirmed against `pata/cli/src/commands/thibitisha.rs`)
+
+1. **Project compiles** (`pata jenga`'s compile step runs first; this also exercises `SEM105` trait-signature checking for any impl that already names a trait).
+2. **Public documentation coverage** — every `umma kazi`, `umma umbo`, `umma sifa` needs a `///`-style doc comment directly above it:
+
+   ```asili
+   /// Adds two numbers.
+   umma kazi jumla(a: Namba, b: Namba) -> Namba {
+     rejesha a + b
+   }
+   ```
+
+   Missing one fails: `nyaraka zimekosekana kwa kazi ya umma '<name>' kwenye <file>:<line>`.
+3. **Trait completeness (project-wide)** — every `sifa` reachable from the project (local or `leta`-ed from a dependency/`.asi` stub) must have at least one impl somewhere in the project. This is distinct from `SEM105` (which only fires when an impl already names a trait but gets the signature wrong) — a trait with **zero** impls anywhere was previously invisible. Failure: `sifa '<name>' haina utekelezaji wowote kwenye mradi huu`. Built-in seeded traits (`Inasomeka`/`Inandikika`) are exempt.
+4. **FFI-safety of `#[kiunganishi]` signatures** — every parameter/return type of a `#[kiunganishi]`-tagged function must be a C-ABI-safe primitive (`Namba`, `Ukweli`, `Herufi`, `Tupu`, `Anuani`, or fixed-width `Biti*`/`uBiti*`) — not `Orodha`/`Kamusi`/a struct/any heap-owning type. Failure: `kazi ya kiunganishi '<name>' hoja '<param>' ina aina isiyo salama kwa ABI ya C: <type>`.
+5. **Formatting** — project must already be in canonical `pata nadhifu` form. Failure: `mafaili hayajafuata muundo sahihi: tumia \`pata nadhifu\` kwanza`.
+6. **Test coverage ratio** — opt-in only, via `--kiwango-cha-jaribio <0-100>` (minimum percentage of `#[jaribio]` functions relative to public `kazi`). Not enforced unless the flag is passed.
+
+### Not yet checked
+
+- **Type stability across versions** (breaking public-signature changes between releases) — needs a baseline (prior published version) to diff against; no version-tagging/publishing mechanism exists yet. Planned via a git-tag convention once `pata ongeza` actually fetches dependencies.
+- **Full ABI compatibility** against a declared C signature — there's no C-signature declaration syntax yet (`kiungo`/FFI is a Phase IV stub, see [Package Management](Package-Management) and [Standard Library](Standard-Library)). The FFI-safety check above (#4) is the real, checkable prerequisite for this, not a placeholder for it.
+
+**Note on doc drift:** `implementation-status.md` (the canonical status doc) describes `thibitisha` as checking only "2 of the 6 things its own TODO comment says it should" (doc coverage + formatting). That characterization is **stale relative to the current source** — `pata/cli/src/commands/thibitisha.rs` as read for this page implements all six checks listed above (compile, docs, trait completeness, FFI-safety, formatting, opt-in test coverage), matching both `pata/cli/commands/thibitisha.md` and `docs/howto/04-validate-docs.md`. Only type-stability and full ABI-compatibility remain unimplemented.
