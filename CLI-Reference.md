@@ -36,6 +36,7 @@ Flags (from the CLI's own usage string, `pata/cli/src/commands/jenga.rs`):
 | `--pato <njia>` | Output directory (default `kilele/`) |
 | `--namna <dev\|release\|embedded>` | Build profile — **not yet implemented** (accepted but has no effect) |
 | `--lengo <lengo>` | Build target (e.g. `native`, `wasm`); overrides `pata.toml`'s `[jenga] lengo`; default `native` |
+| `--workspace-info` | Display workspace member information from `Asili.toml`'s `[workspace]` table and exit (no build) |
 | `--msaada` | Show usage |
 
 Without a file argument, builds the project rooted at the current directory's `pata.toml`, compiling from `[chanzo].kuingia`. With a `.as` file argument, compiles that single file standalone (no `pata.toml` required). Any non-flag word that isn't a recognized `.as` path is passed through to `kuu(hoja: Orodha<Neno>)`.
@@ -76,6 +77,8 @@ Flags (`pata/cli/src/commands/jaribu.rs`):
 | `--chuja <pattern>` | Run (or list) only tests whose name contains `pattern` |
 | `--simama-haraka` | Stop on first failure |
 | `--orodha` | List test names only (one per line); doesn't run them |
+| `--nyuzi-za-jaribio <n>` | Run tests in parallel using `n` worker threads; default (omitted) runs sequentially |
+| `--json` | Output structured JSON instead of text |
 
 Exit codes: `0` all passed (or `--orodha` discovery succeeded), `1` one or more failed, `2` usage/config error.
 
@@ -127,16 +130,24 @@ Namba(35.0)
 Scaffold a new project.
 
 ```
-matumizi: pata njozi [jina_la_mradi] [njia]
+matumizi: pata njozi [chagua...] [jina_la_mradi] [njia]
 ```
+
+Flags:
+
+| Flag | Effect |
+|---|---|
+| `--kiasi` | Binary (application) template — default; generates project with `kuu(hoja: Orodha<Neno>)` entry point |
+| `--maktaba` | Library template; generates project with `example()` function |
 
 ```bash
-pata njozi                  # creates ./asili-app/
-pata njozi mradi-wangu      # creates ./mradi-wangu/
-pata njozi mradi-wangu /tmp/out  # creates project 'mradi-wangu' at /tmp/out
+pata njozi                           # creates ./asili-app/ (binary template)
+pata njozi mradi-wangu               # creates ./mradi-wangu/ (binary template)
+pata njozi mradi-wangu /tmp/out      # creates project 'mradi-wangu' at /tmp/out (binary template)
+pata njozi --maktaba maktaba-wangu   # creates ./maktaba-wangu/ (library template)
 ```
 
-Creates `pata.toml`, `src/kuu.as`, `.gitignore`, `kilele/.gitkeep`. Fails if the destination already exists and is non-empty.
+Creates `pata.toml`, `src/kuu.as`, `.gitignore`, `kilele/.gitkeep`, `.github/workflows/ci.yml`. Fails if the destination already exists and is non-empty.
 
 ## `pata ongeza`
 
