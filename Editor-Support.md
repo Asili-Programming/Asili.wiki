@@ -46,12 +46,13 @@ Editor configuration — point your LSP client at either:
 | `pata` | `["mwalimu"]` |
 | `pata-lsp` | (none) |
 
-Generic `settings.json`-style config:
+Generic `settings.json`-style config (matches the VS Code extension's own settings keys —
+see below):
 
 ```json
 {
-  "asili-lsp.serverPath": "pata",
-  "asili-lsp.serverArgs": ["mwalimu"]
+  "asili.serverPath": "pata",
+  "asili.serverArgs": ["mwalimu"]
 }
 ```
 
@@ -61,7 +62,20 @@ Source: `extensions/vscode/` in the main repo. Package id `asili`, publisher `as
 
 ### Setup
 
-Open `extensions/vscode/` in VS Code and press **F5** (Run Extension) for development, or run `vsce package` to build a `.vsix` for installation. The extension starts `pata mwalimu` as the language server — make sure `pata` is on `PATH`, or configure:
+- **One-shot build + install:** `make install-ext` from the repo root — builds `pata-lsp`,
+  bundles the extension with esbuild (inlines `vscode-languageclient` and its own dependencies
+  into a single `out/extension.js`, so no `node_modules` need to ship in the `.vsix`), packages
+  it, and installs it into VS Code. Also available as the **Package + install VS Code extension**
+  task in `.vscode/tasks.json`.
+- **Development:** open `extensions/vscode/` in VS Code and press **F5** (Run Extension) to
+  launch an Extension Development Host without packaging anything.
+- **Manual packaging:** `cd extensions/vscode && npm install && npx @vscode/vsce package
+  --no-dependencies` (produces `asili-<version>.vsix`), then `code --install-extension
+  asili-<version>.vsix`. `--no-dependencies` is correct here, not a workaround — esbuild already
+  inlined everything the extension needs at runtime, so there's nothing left for `vsce` to detect
+  and copy.
+
+The extension starts `pata mwalimu` as the language server — make sure `pata` is on `PATH`, or configure:
 
 ```json
 {
