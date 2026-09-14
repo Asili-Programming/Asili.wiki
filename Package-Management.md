@@ -2,7 +2,7 @@ Normative source: [docs/design/package-manager-design.md](https://github.com/vic
 
 # Package Management
 
-**Status headline: registry and git dependency fetching are NOT implemented.** Only **path dependencies** and **locally-vendored version dependencies** actually resolve. There is no registry backend, no HTTP client anywhere in the package crate, and no `git clone` path. This is confirmed directly in `pata_package::Resolver::resolve` (does no I/O beyond building a lockfile object in memory) and in `pata ongeza`'s own source comment (`pata/cli/src/commands/ongeza.rs`): *"writes the dependency to pata.toml and generates pata.lock, but does NOT actually download or resolve the package."*
+**Status headline: `pata ongeza` still doesn't fetch anything, but the primitives it needs now exist.** Only **path dependencies** and **locally-vendored version dependencies** actually resolve through `pata ongeza`/`pata jenga`. `pata_package::Resolver::resolve` still does no I/O beyond building a lockfile object in memory, and `pata ongeza`'s own source comment (`pata/cli/src/commands/ongeza.rs`) still says: *"writes the dependency to pata.toml and generates pata.lock, but does NOT actually download or resolve the package."* What's changed: `pata_package::fetch_git`/`hash_dir` (real git-clone + real SHA-256 content hash, `pata/package/src/fetch.rs`) now exist as library code — confirmed real and tested — but nothing in `pata/cli` calls them yet. See [issue #17](https://github.com/victorKariuki/Asili/issues/17).
 
 ## Architecture: two formats, one adapter
 
@@ -13,7 +13,7 @@ There are, confusingly, **two manifest formats** in this codebase:
 
 The CLI bridges the two with an in-memory adapter: `pata.toml`'s parsed `Dependency` enum (`Version(String)` / `Path(PathBuf)`) is converted to `pata_package::manifest::Dependency` only at the point resolution/locking actually happens, then converted back when reading `pata.lock`. The two formats were deliberately **not unified** — migrating `pata.toml` to `Asili.toml` would be a breaking change to every existing project file, and the Swahili keyword surface is part of the language's documented identity.
 
-One consequence: **`pata_package::Workspace` (multi-package `[workspace]` support) is fully implemented and unit-tested but entirely unused by any CLI command.** Writing `[workspace] members = [...]` in an `Asili.toml` has no effect on anything `pata` does today, since no `pata` subcommand ever opens a `Workspace`.
+**Update:** `pata_package::Workspace` is no longer entirely unused — `pata jenga` now calls `find_workspace_root` (`pata/cli/src/pipeline/project.rs`), which opens a `Workspace` when `Asili.toml`'s `[workspace]` table exists (confirmed via `grep`, not just the commit that added it — see `pata jenga --workspace-info`). `pata ongeza` is still not workspace-aware.
 
 ## `pata.toml` structure
 
@@ -50,6 +50,23 @@ pata ongeza jitu --toleo "^1.0"
 ```
 
 `--toleo` accepts a semver-like constraint; default `^0.1`. This writes/updates the `[tegemezi]` entry in `pata.toml` and regenerates `pata.lock`. **It does not fetch, download, or resolve the package from anywhere** — it's for recording a dependency you're providing another way.
+
+**Update:** real fetch/hash primitives now exist as library code — `pata_package::fetch_git`/
+`hash_dir` (`pata/package/src/fetch.rs`), a real `git2`-based clone plus a real SHA-256 content
+hash over the fetched tree. `pata ongeza` itself does not call them yet (confirmed via `grep`) —
+the building blocks exist, the command that should use them doesn't. Tracked as
+[issue #17](https://github.com/victorKariuki/Asili/issues/17).
+
+## Removing a dependency: `pata ondoa`
+
+```bash
+pata ondoa jitu
+# tegemezi 'jitu' imeondolewa
+```
+
+Removes the `[tegemezi]` entry from `pata.toml` and the matching entry from `pata.lock`, if
+present. New this cycle — the missing counterpart to `pata ongeza`. No dedicated tests yet
+([issue #27](https://github.com/victorKariuki/Asili/issues/27)).
 
 ## What actually resolves
 
@@ -120,4 +137,6 @@ A re-run of `pata jenga`/`pata ongeza` that produces a byte-identical dependency
 | Lockfile generation/reuse | Yes — real TOML, deterministic, SHA-256 name@version checksums |
 | Registry-based version resolution | **No** — no registry backend exists |
 | Git dependencies | **No** — no fetch mechanism exists |
-| Multi-package `[workspace]` | Implemented in `pata-package` but **not wired into any CLI command** |
+| `pata ondoa` (remove a dependency) | Yes — writes/regenerates `pata.toml`/`pata.lock` |
+| Multi-package `[workspace]` | **Wired into `pata jenga`** (via `find_workspace_root`); `pata ongeza` still not workspace-aware |
+| `fetch_git`/`hash_dir` (real git clone + content hash) | Real code exists in `pata_package`, but **`pata ongeza` doesn't call it yet** |

@@ -14,6 +14,7 @@ All commands are subcommands of the `pata` binary (`cargo run -p pata-cli -- <cm
 | [`pata repl`](#pata-repl) | Interactive REPL |
 | [`pata njozi`](#pata-njozi) | Scaffold a new project |
 | [`pata ongeza`](#pata-ongeza) | Add a dependency to `pata.toml` |
+| [`pata ondoa`](#pata-ondoa) | Remove a dependency from `pata.toml` |
 | [`pata nadhifu`](#pata-nadhifu) | Format `.as`/`.asi` source |
 | [`pata thibitisha`](#pata-thibitisha) | CI-style verification gate |
 | [`pata mwalimu`](#pata-mwalimu) | Start the Mwalimu LSP server |
@@ -167,7 +168,25 @@ pata ongeza jitu --toleo "^1.0"
 
 `--toleo` ("version") accepts a semver-like constraint string; default is `^0.1`. Writes/updates the `[tegemezi]` entry in `pata.toml` and regenerates `pata.lock` with a SHA-256 checksum.
 
-**Does not fetch anything.** No registry or network resolver exists — see [Package Management](Package-Management) for exactly what does and doesn't resolve.
+**Does not fetch anything.** `pata_package::fetch_git`/`hash_dir` (real git-clone + content-hash) exist as library code (`pata/package/src/fetch.rs`), but `pata ongeza` itself doesn't call them yet — see [Package Management](Package-Management) for exactly what does and doesn't resolve, and [issue #17](https://github.com/victorKariuki/Asili/issues/17) for the tracked gap.
+
+## `pata ondoa`
+
+Remove a dependency entry from `pata.toml` and `pata.lock`.
+
+```
+matumizi: pata ondoa <jina-la-tegemezi>
+```
+
+```bash
+pata ondoa jitu
+# tegemezi 'jitu' imeondolewa
+```
+
+Removes the `[tegemezi]` entry and, if present, the matching `pata.lock` entry. No `--toleo`/other
+flags — exact name match only. **Note:** this command currently has no dedicated tests of its own
+(`cargo test -p pata-cli ondoa` finds none) — see
+[issue #27](https://github.com/victorKariuki/Asili/issues/27).
 
 ## `pata nadhifu`
 
