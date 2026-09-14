@@ -150,6 +150,22 @@ For *implementation* status of these decisions (as opposed to the language-desig
 
 ---
 
+## 9.12 HTTP-server-shaped stack (`Mkondo` listener, structured errors)
+
+**Question:** Could Asili serve as an HTTP backend? If so, with what concurrency model, and what's the minimum stack that requires?
+
+**Resolution:**
+- **Listener concurrency model: bounded thread pool, not an async runtime.** `mkondo_tumikia`/`mkondo_tumikia_http` extend `sambamba`'s existing 1:1-OS-thread model (9.11) — a fixed number of long-lived worker threads, each running its own `accept()` loop on a shared listener — rather than introducing `tokio` (or any async runtime) as a second concurrency substrate alongside `tenda`/`njia`/`fungo`.
+- **`mkondo_tumikia`/`mkondo_tumikia_http` block the calling thread forever**, joining every worker thread they spawn — no separate stop/handle mechanism in this pass.
+- **The accept loop runs inside each worker thread**, not on a shared main thread — the accepted socket is constructed and consumed entirely within one thread and never needs to cross a `SendValue` boundary (unlike `tenda`'s spawned-function arguments).
+- **`EvalError::Coded` is additive, not a restructure.** A new `Coded { kind: ErrorKind, message }` variant was added alongside the six pre-existing `EvalError` variants, which stay untouched. `ErrorKind` (`BadInput`/`NotFound`/`Conflict`/`Internal`/`Unavailable`) is deliberately transport-agnostic — `EvalError` is used by the REPL/CLI too, not only an HTTP layer — with a fallback mapping every pre-existing variant to `Internal`.
+- **TLS via `rustls`**, not `native-tls` — pure Rust, avoids a system OpenSSL dependency that would complicate the WASM/cross-compile story. `MkondoHandle` became `Option<MkondoStream>` (an enum over plain/TLS streams, not a second `Value` variant) so `.soma()`/`.andika()`/`.funga()` stayed unchanged — TLS-transparent to `kazi_jina`. A TLS handshake failure drops only that connection, not the worker thread.
+- **HTTP/1.1 framing via `httparse`**, as a **separate entry point** (`mkondo_tumikia_http`), not a mode flag on `mkondo_tumikia` — the two `kazi_jina` contracts (`Mkondo -> Tupu` vs. `OmbiHttp -> JibuHttp`) are genuinely incompatible. Explicitly **not** implemented: chunked `Transfer-Encoding` (rejected with `501`), pipelining, `Expect: 100-continue`, HTTP/2.
+
+**Why:** the bounded-thread-pool decision was made specifically to avoid taking an implicit position on how `sawia`/`subiri` (9.11's deferred item, still fully unstarted) eventually gets its own runtime — introducing `tokio` here would have meant building a second, differently-shaped answer to the exact "which values can safely cross a thread boundary" question `SendValue` already answers for `tenda`. The tradeoff is real and documented, not hidden: a fixed-size pool's ceiling is hundreds of concurrent connections, not tens of thousands — accepted for a v1 that reuses existing, already-tested primitives over a rewrite, revisit only with real usage data. The whole stack was built in dependency order — JSON codec first (a request/response body needs *some* wire format), then structured errors, then the listener/pool, then TLS, then HTTP framing on top — see [docs/design/http-server-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/http-server-design.md) for the connecting narrative and [Networking and HTTP](Networking-and-HTTP) for the full usage-level writeup. Implemented in full per this resolution — see that page's status table.
+
+---
+
 ## Deferred (not yet resolved)
 
 The ownership/borrowing *language surface* is fixed (9.10); concurrency's scheduling model and cross-thread rules are fixed (9.11). What's still open:

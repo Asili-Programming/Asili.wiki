@@ -14,6 +14,7 @@
 **Standard Library & Tooling**
 - [Standard Library](Standard-Library)
 - [Concurrency and Async](Concurrency-and-Async)
+- [Networking and HTTP](Networking-and-HTTP)
 - [CLI Reference](CLI-Reference)
 - [Editor Support](Editor-Support)
 - [Formatting and Linting](Formatting-and-Linting)

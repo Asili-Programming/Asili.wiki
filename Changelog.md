@@ -4,7 +4,27 @@ Full history: [CHANGELOG.md](https://github.com/victorKariuki/Asili/blob/main/CH
 
 This page summarizes the implementation changelog (repository/tooling) and the separate spec changelog (language specification). It is a condensed pointer, not a replacement — see the two files above for the complete, unabridged history.
 
-## Latest: 0.3.0
+## Latest: Unreleased
+
+Per `CHANGELOG.md`'s `[Unreleased]` heading — a combined formatter-rewrite + HTTP/WASM production-readiness track, not yet version-tagged.
+
+### Fixed
+
+- **`pata nadhifu`** — replaced the naive `String::replace`-based formatter with a real token-stream pretty-printer. Fixes the bug class the old implementation had: string/char literals containing `{`/`}`/`,` were previously mangled by layout rules meant for real syntax. Comments (`#`/`//`) are now preserved instead of silently discarded. Blank lines between top-level declarations are preserved as exactly one blank line. See [Formatting and Linting](Formatting-and-Linting).
+
+### Added
+
+- **`Value` ↔ JSON codec** — `kwa_json(thamani) -> Tokeo<Neno, Neno>` / `kutoka_json(neno) -> Tokeo<Kamusi<Neno, Unknown>, Neno>`. Rejects resource handles and concurrency primitives (no JSON representation) with a clear error; guards against unbounded recursion on adversarial input.
+- **Structured `EvalError`** — new `EvalError::Coded { kind: ErrorKind, message }` variant (`ErrorKind`: `BadInput`/`NotFound`/`Conflict`/`Internal`/`Unavailable`), additive alongside the six pre-existing variants.
+- **`njia_na_kikomo(kikomo: Namba)`** — a bounded-channel constructor alongside the existing unbounded `njia()`; `.tuma()` blocks once `kikomo` unread items are buffered.
+- **`kasha_gc_dhaifu(kgc) -> Kasha_GC_Dhaifu<T>`** (downgrade) / **`.imarisha() -> Chaguo<Kasha_GC<T>>`** (upgrade) — a weak-reference escape hatch for `Kasha_GC<T>`'s lack of a cycle collector.
+- **`mkondo_sikiliza`/`mkondo_tumikia`** — a TCP listening socket and a bounded worker-thread pool to serve it. Extends the existing 1:1-OS-thread model rather than introducing an async runtime.
+- **TLS** — `tls_sanidi` + `mkondo_tumikia`'s optional 4th (`tls: Chaguo<TlsUsanidi>`) parameter, via `rustls`.
+- **HTTP/1.1 framing** — `mkondo_tumikia_http`, a separate entry point alongside the raw-bytes `mkondo_tumikia`, via `httparse`. New `Mkondo` method `.soma_bailisi(kikomo: Namba)` (one bounded, non-EOF-seeking read) — the prerequisite this needed, since `.soma()`'s read-to-EOF semantics can't support HTTP/1.1 keep-alive.
+
+New `examples/mkondo_server/`, `examples/http_server/`. Full detail: [Networking and HTTP](Networking-and-HTTP), [CHANGELOG.md § Unreleased](https://github.com/victorKariuki/Asili/blob/main/CHANGELOG.md#unreleased).
+
+## 0.3.0
 
 The current version per `CHANGELOG.md`'s `[0.3.0]` heading (landed in the `feat: Faili/Mkondo/Kumbukumbu, real trait completeness, Seti, Namba_Kuu/Sahihi, concurrency (0.3.0)` commit).
 

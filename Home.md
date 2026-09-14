@@ -39,7 +39,8 @@ If `pata` is installed on your `PATH` (`make install` or `./sh/install.sh`), dro
 
 ### Standard Library & Tooling
 - [Standard Library](Standard-Library) — the msingi/mfumo/majira/matumizi/faili/hisabati/runtime/syscall/kiungo/sambamba modules.
-- [Concurrency and Async](Concurrency-and-Async) — `sambamba`: `tenda`, `njia`, `fungo`.
+- [Concurrency and Async](Concurrency-and-Async) — `sambamba`: `tenda`, `njia` (bounded/unbounded), `fungo`.
+- [Networking and HTTP](Networking-and-HTTP) — `Mkondo` client/listener, bounded worker pool, TLS, HTTP/1.1 framing, JSON codec.
 - [CLI Reference](CLI-Reference) — every `pata` subcommand.
 - [Editor Support](Editor-Support) — the Mwalimu LSP server.
 - [Formatting and Linting](Formatting-and-Linting) — `pata nadhifu` and `pata-lint`.

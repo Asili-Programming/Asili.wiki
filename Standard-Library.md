@@ -13,7 +13,7 @@ Asili's stdlib is split into **Msingi** (core, `no_std`-compatible, default-impo
 | `neno` (String methods) | Core | String ops (methods on `Neno`, not a `leta`-able module) | `.urefu()`, `.biti_ngapi()`, `.unganisha()`, `.kata()`, `.tafuta()`, `.herufi_kwa(i)` | Implemented |
 | `orodha` (List methods) | Core | List ops (methods on `Orodha<T>`) | `.ongeza()`, `.ondoa()`, `.kila_mmoja()` | Implemented |
 | `kasha_gc` | Core, opt-in | Reference-counted shared value (`Rc<RefCell<Value>>`) | `kasha_gc_unda(v)`, `.shirikisha()` | Implemented (opt-in via `leta kasha_gc`) |
-| `mfumo` | System | System/env + I/O + `Faili`/`Mkondo` resource handles | `chapisha`, `omba`, `soma_faili`, `andika_faili`, `vigezo`, `pata_env`, `toka`, `faili_fungua`, `mkondo_unganisha` | Implemented |
+| `mfumo` | System | System/env + I/O + `Faili`/`Mkondo` resource handles + JSON + networking | `chapisha`, `omba`, `soma_faili`, `andika_faili`, `vigezo`, `pata_env`, `toka`, `faili_fungua`, `mkondo_unganisha`, `mkondo_sikiliza`, `mkondo_tumikia`, `mkondo_tumikia_http`, `tls_sanidi`, `kwa_json`, `kutoka_json` | Implemented |
 | `matumizi` | System | I/O (per README's module table) | `chapisha`, `onyo`, `makosa`, `paparika`, `omba` | Implemented |
 | `faili` | System | Filesystem | `soma_faili`, `andika_faili`, `ongeza`, `vipo`, `futa`, `ukubwa` | Implemented |
 | `majira` | System | Time | `sasa`, `majira`, `sekunde`, `kutoka_sekunde`, `umbiza`, `lala` | Implemented |
@@ -68,6 +68,17 @@ weka a = kasha_gc_unda(1.0)
 weka b = a.shirikisha()   // explicit shared handle
 ```
 
+**Escape hatch for reference cycles**: `kasha_gc_dhaifu(kgc) -> Kasha_GC_Dhaifu<T>` downgrades to a weak reference that does **not** itself count toward the strong refcount; `.imarisha() -> Chaguo<Kasha_GC<T>>` upgrades back (`Hamna` once every strong handle has already dropped). Holding the weak reference in one side of a cycle — e.g. a child struct's back-pointer to its parent — lets the strong count still reach zero.
+
+```asili
+weka parent = kasha_gc_unda(1.0)
+weka dhaifu = kasha_gc_dhaifu(parent)   // does not increment parent's strong count
+linganisha dhaifu.imarisha() {
+    Chaguo::Kuna(kgc) => { chapisha("bado hai") }
+    Chaguo::Hamna => { chapisha("tayari imekufa") }
+}
+```
+
 ---
 
 ## Mfumo (System)
@@ -95,18 +106,27 @@ f.funga()                                            // idempotent no-op if alre
 ```
 
 - **`Faili`** — `faili_fungua(njia, hali) -> Tokeo<Faili, Neno>`; `hali` is `"soma"`, `"andika"`, or `"ongeza"`. Methods: `.soma() -> Tokeo<Neno, Neno>`, `.andika(data: Neno) -> Tokeo<Tupu, Neno>`, `.funga() -> Tupu`.
-- **`Mkondo`** — TCP client stream. `mkondo_unganisha(anwani) -> Tokeo<Mkondo, Neno>`. Same `.soma()`/`.andika()`/`.funga()` methods.
+- **`Mkondo`**, **`MkondoSikilizaji`** (listener + bounded worker pool), and **TLS/HTTP framing** now have their own dedicated page — see [Networking and HTTP](Networking-and-HTTP).
 - **`Kumbukumbu<T>`** — heap box, no OS resource. `kumbukumbu_unda(thamani) -> Kumbukumbu<T>`; `.pata() -> T` reads a clone. No `.weka()` in-place mutator — reassign the whole binding instead.
 
-Both `Faili` and `Mkondo` close their OS handle on scope exit via a real `Drop` impl on the handle wrapper — fires on explicit `tupa`, explicit `.funga()`, or ordinary block/function exit, uniformly.
+`Faili` and `Mkondo` close their OS handle on scope exit via a real `Drop` impl on the handle wrapper — fires on explicit `tupa`, explicit `.funga()`, or ordinary block/function exit, uniformly.
 
 `Inasomeka` (readable) / `Inandikika` (writable) are seeded built-in `Sifa` (traits) that `Faili`/`Mkondo` satisfy **by fiat** (matching method names/signatures), not via a checked `impl` block — no generic-over-trait function parameters exist yet (no trait-object `Value`).
+
+### JSON
+
+```
+kwa_json(thamani) -> Tokeo<Neno, Neno>
+kutoka_json(neno) -> Tokeo<Kamusi<Neno, Unknown>, Neno>
+```
+
+Serializes/parses a `Value` ↔ JSON string. Resource handles and concurrency primitives (`Kasha_GC<T>`, `Faili`, `Mkondo`, `NjiaTx`/`NjiaRx`/`Fungo`, `TlsUsanidi`) are rejected — none have a JSON representation. Full detail (per-variant encoding, the exclusion-set rationale, depth-guard) on [Networking and HTTP](Networking-and-HTTP).
 
 ---
 
 ## Concurrency and async
 
-See the dedicated [Concurrency and Async](Concurrency-and-Async) page for `tenda`/`njia`/`fungo` (implemented) and `sawia`/`subiri` (not started).
+See the dedicated [Concurrency and Async](Concurrency-and-Async) page for `tenda`/`njia`/`fungo` (implemented, including a bounded-channel variant) and `sawia`/`subiri` (not started).
 
 ## Error model
 

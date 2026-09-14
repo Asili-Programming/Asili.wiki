@@ -69,6 +69,23 @@ Partially started — concurrency landed ahead of the spec's own phase placement
 
 ---
 
+## HTTP/WASM production-readiness track (parallel to the phase roadmap)
+
+Not part of the spec's Phase I–IV numbering — a separate track answering a different question ("could Asili serve as an HTTP backend?") that started from a live architecture discussion and a direct source-verified gap survey, then closed every gap it found. See [Networking and HTTP](Networking-and-HTTP) for full usage detail and [Design Decisions §9.12](Design-Decisions#912-http-server-shaped-stack-mkondo-listener-structured-errors) for the resolved decisions.
+
+- [x] **`pata nadhifu` formatter rewrite** — the only carryover item from an earlier, separate gap-closure pass; see [Formatting and Linting](Formatting-and-Linting).
+- [x] **`Value` ↔ JSON codec** — `kwa_json`/`kutoka_json`.
+- [x] **Structured `EvalError`** — `EvalError::Coded { kind, message }`, additive.
+- [x] **Bounded `njia`** — `njia_na_kikomo`, alongside the existing unbounded `njia()`.
+- [x] **`Kasha_GC<T>` weak references** — `kasha_gc_dhaifu`/`.imarisha()`.
+- [x] **`Mkondo` listener + bounded worker pool** — `mkondo_sikiliza`/`mkondo_tumikia`. Bounded thread pool, not an async runtime — see the "why" in Design Decisions §9.12.
+- [x] **TLS** — `tls_sanidi`, via `rustls`.
+- [x] **HTTP/1.1 framing** — `mkondo_tumikia_http`, via `httparse`. Explicitly not implemented: chunked `Transfer-Encoding`, pipelining, `Expect: 100-continue`, HTTP/2.
+
+Every item verified live against the compiled `pata-cli` binary with a real client (not just the test suite) — `examples/mkondo_server/` and `examples/http_server/` are the runnable proofs.
+
+---
+
 ## What's not on the phase roadmap but matters before "production ready"
 
 Found by directly auditing the code, not from the spec — see [Production Readiness](Production-Readiness) for the full toolchain-scoped writeup:

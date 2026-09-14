@@ -45,6 +45,16 @@ rx.pokea() -> Tokeo<T, Neno>          // receive, blocking; Kosa once every send
 
 `njia()` itself is infallible — a channel can't fail to construct.
 
+**Bounded variant**: `njia_na_kikomo(kikomo: Namba) -> Jozi<NjiaTxBounded<T>, NjiaRxBounded<T>>` — same `.tuma()`/`.pokea()` contract, except `.tuma()` **blocks** once `kikomo` unread items are already buffered, instead of growing memory without limit the way the unbounded `njia()` does under a producer faster than its consumer. Added as a separate constructor alongside `njia()`, not a change to its existing unbounded behavior.
+
+```asili
+weka p = njia_na_kikomo(1.0)   // buffer of 1
+weka tx = p.kwanza()
+weka rx = p.pili()
+jaribu (tx.tuma(1.0))   // fills the buffer, returns immediately
+// a second tx.tuma(...) here would block until something calls rx.pokea()
+```
+
 ### `fungo` — mutex/lock
 
 ```
