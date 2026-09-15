@@ -6,7 +6,7 @@ Normative source: [docs/spec/02-architecture-and-files.md](https://github.com/vi
 
 ## Workspace layout
 
-The Cargo workspace root lists 11 members across three top-level directories:
+The Cargo workspace root lists 13 members across three top-level directories:
 
 ```toml
 [workspace]
@@ -15,12 +15,14 @@ members = [
   "core/lexer",
   "core/parser",
   "core/evaluator",
+  "pata/core",
   "pata/cli",
   "pata/fmt",
   "pata/package",
   "pata/runner",
   "pata/lsp",
   "pata/lint",
+  "pata/dap",
   "driver/wasm",
 ]
 ```
@@ -29,7 +31,7 @@ members = [
 |---|---|---|---|
 | `/core` | Kiini | Platform-agnostic lexer, parser, AST, evaluator, diagnostics (Mwalimu error reporting) | `asili-lexer`, `asili-parser`, `asili-evaluator`, `asili-diagnostics` |
 | `/driver` | Mfumo / Dereva | Hardware/OS abstraction. **Dereva** is the internal HAL/FFI layer; **mfumo** is the high-level System API (StdLib) built on it | `asili-wasm` (only workspace member today) |
-| `/pata` | Tooling | CLI, package manager, formatter (Nadhifu), linter, LSP (Mwalimu) | `pata-cli`, `pata-fmt`, `pata-package`, `pata-lsp`, `pata-lint`, `asili-runner` (bin `tenda`) |
+| `/pata` | Tooling | Shared resolver/formatter core, CLI, package manager, formatter (Nadhifu), linter, LSP (Mwalimu), debugger protocol (DAP) | `pata-core`, `pata-cli`, `pata-fmt`, `pata-package`, `pata-lsp`, `pata-lint`, `pata-dap`, `asili-runner` (bin `tenda`) |
 | `/lib` | Maktaba | Standard library (Msingi) surface and tests, docs (`.asdoc`) — not a Cargo crate | n/a |
 | `/target` | Pato | Generated binaries and intermediate `.asb` bytecode (Cargo's own build output dir, reused for the same purpose) | n/a |
 
@@ -49,11 +51,13 @@ Only `driver/wasm` is wired into the Cargo workspace today. The spec describes `
 
 ### `/pata` (Tooling) breakdown
 
-- **cli/** (`pata-cli`) — command-line interface and REPL; owns the build pipeline (`pata jenga`), the disk-based module resolver (`pata/cli/src/pipeline/resolve.rs`), and the interface registry (`pata/cli/src/pipeline/interface_registry.rs`).
-- **package/** (`pata-package`) — manages `pata.toml` parsing and generates `pata.lock` (real lockfile with SHA-256 checksums; wired into `pata-cli`).
-- **fmt/** (`pata-fmt`) — the "Nadhifu" formatter for `.as`/`.asi` files (line-based text transform, not AST-based — see [Formatting-and-Linting](Formatting-and-Linting)).
-- **lsp/** (`pata-lsp`) — the "Mwalimu" Language Server (tower-lsp-based).
-- **lint/** (`pata-lint`) — the linter (7 rules, `LINT001`-`LINT203`).
+- **core/** (`pata-core`) — the shared library both `pata-cli` and `pata-lsp` depend on: the disk-based module resolver (`resolve.rs`) and the `.asi` interface registry (`interface_registry.rs`). Extracted so `pata-cli`'s resolver/interface-registry work reaches the LSP too, instead of the LSP maintaining a second, smaller reimplementation.
+- **cli/** (`pata-cli`) — command-line interface and REPL; owns the build pipeline (`pata jenga`), `pata.toml` parsing (including workspace `[eneo-kazi]` discovery), and drives `pata-core`/`pata-package`/`pata-fmt`/`pata-lint`.
+- **package/** (`pata-package`) — dependency resolution (real semver-range constraint solving, transitive registry-dependency walking with conflict detection), a local file-based registry index, real git/registry fetch with content-hashing, and `pata.lock` (real lockfile, re-verified against vendored content before every build).
+- **fmt/** (`pata-fmt`) — the "Nadhifu" formatter for `.as`/`.asi` files: a real token-stream/trivia-aware printer (re-tokenizes with `tokenize_with_trivia`, comment-preserving, never touches string/char literal contents) — not AST-based (no end-span on AST nodes yet), but not the old naive text-replace transform either. See [Formatting-and-Linting](Formatting-and-Linting).
+- **lsp/** (`pata-lsp`) — the "Mwalimu" Language Server (tower-lsp-based), now built on `pata-core`'s shared resolver/formatter instead of its own parallel reimplementation.
+- **lint/** (`pata-lint`) — the linter (8 rules, `LINT001`-`LINT301`), configurable per-rule via `pata.toml`'s `[lint.rules]`.
+- **dap/** (`pata-dap`, bin `pata-dap`) — Debug Adapter Protocol server; protocol layer complete against a `DebugHook` trait, currently exercised by a real `MockHook` pending `core/evaluator`'s own step-through-debugging hook.
 - **runner/** (`asili-runner`, binary name `tenda`) — a separate runner binary.
 
 ### `/lib` (Maktaba) breakdown

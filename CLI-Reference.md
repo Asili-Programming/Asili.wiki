@@ -37,7 +37,8 @@ Flags (from the CLI's own usage string, `pata/cli/src/commands/jenga.rs`):
 | `--pato <njia>` | Output directory (default `kilele/`) |
 | `--namna <dev\|release\|embedded>` | Build profile — **not yet implemented** (accepted but has no effect) |
 | `--lengo <lengo>` | Build target (e.g. `native`, `wasm`); overrides `pata.toml`'s `[jenga] lengo`; default `native` |
-| `--workspace-info` | Display workspace member information from `Asili.toml`'s `[workspace]` table and exit (no build) |
+| `--workspace-info` | Display workspace member information from `pata.toml`'s `[eneo-kazi]` table and exit (no build) |
+| `--muda` | Print phase-latency timings (compile/emit) after a successful build |
 | `--msaada` | Show usage |
 
 Without a file argument, builds the project rooted at the current directory's `pata.toml`, compiling from `[chanzo].kuingia`. With a `.as` file argument, compiles that single file standalone (no `pata.toml` required). Any non-flag word that isn't a recognized `.as` path is passed through to `kuu(hoja: Orodha<Neno>)`.
@@ -140,35 +141,46 @@ Flags:
 |---|---|
 | `--kiasi` | Binary (application) template — default; generates project with `kuu(hoja: Orodha<Neno>)` entry point |
 | `--maktaba` | Library template; generates project with `example()` function |
+| `--workspace` | Workspace template — root `pata.toml` with `[eneo-kazi] wanachama = ["core", "lib"]`, plus `core/`/`lib/` member projects each with their own `pata.toml`/`src/kuu.as` |
 
 ```bash
 pata njozi                           # creates ./asili-app/ (binary template)
 pata njozi mradi-wangu               # creates ./mradi-wangu/ (binary template)
 pata njozi mradi-wangu /tmp/out      # creates project 'mradi-wangu' at /tmp/out (binary template)
 pata njozi --maktaba maktaba-wangu   # creates ./maktaba-wangu/ (library template)
+pata njozi --workspace mradi-wangu   # creates a workspace root + core/ and lib/ members
 ```
 
-Creates `pata.toml`, `src/kuu.as`, `.gitignore`, `kilele/.gitkeep`, `.github/workflows/ci.yml`. Fails if the destination already exists and is non-empty.
+Creates `pata.toml`, `src/kuu.as`, `.gitignore`, `kilele/.gitkeep`, `.github/workflows/ci.yml`. Fails if the destination already exists and is non-empty. See [Package Management](Package-Management) for the `[eneo-kazi]` workspace manifest shape.
 
 ## `pata ongeza`
 
-Add a dependency entry to `pata.toml`.
+Add a dependency entry to `pata.toml` — and actually fetch it.
 
 ```
-matumizi: pata ongeza <lib> [--toleo <semver>]
+matumizi: pata ongeza <lib> [--toleo <semver>] [--git <url> [--tawi <branch>]]
 ```
 
 ```bash
 pata ongeza jitu
-# tegemezi 'jitu' imeongezwa
-# imekamilika: tegemezi 'jitu' = '^0.1'
+# resolves against the local registry index at .asili/registry/
 
 pata ongeza jitu --toleo "^1.0"
+
+pata ongeza jitu --git https://example.com/jitu.git
+# real git clone into .asili/packages/jitu/, real SHA-256 content hash
 ```
 
-`--toleo` ("version") accepts a semver-like constraint string; default is `^0.1`. Writes/updates the `[tegemezi]` entry in `pata.toml` and regenerates `pata.lock` with a SHA-256 checksum.
+`--toleo` ("version") accepts a semver-range constraint string; default is `^0.1`. A plain
+`pata ongeza <lib>` resolves against the local registry index (real fetch + content hash on first
+use); `--git <url>` clones the repository for real, strips `.git/`, and hashes the fetched tree.
+Both write/update the `[tegemezi]` entry in `pata.toml` and regenerate `pata.lock` with a real
+SHA-256 content hash — re-verified by `pata jenga` before every subsequent build (see
+[Package Management](Package-Management)). Registry dependencies resolve their own declared
+dependencies transitively too, with real version-conflict detection.
 
-**Does not fetch anything.** `pata_package::fetch_git`/`hash_dir` (real git-clone + content-hash) exist as library code (`pata/package/src/fetch.rs`), but `pata ongeza` itself doesn't call them yet — see [Package Management](Package-Management) for exactly what does and doesn't resolve, and [issue #17](https://github.com/victorKariuki/Asili/issues/17) for the tracked gap.
+**Not workspace-aware** — still resolves against the single project's own `pata.toml`, even
+inside a workspace member.
 
 ## `pata ondoa`
 
@@ -184,35 +196,43 @@ pata ondoa jitu
 ```
 
 Removes the `[tegemezi]` entry and, if present, the matching `pata.lock` entry. No `--toleo`/other
-flags — exact name match only. **Note:** this command currently has no dedicated tests of its own
-(`cargo test -p pata-cli ondoa` finds none) — see
-[issue #27](https://github.com/victorKariuki/Asili/issues/27).
+flags — exact name match only.
 
 ## `pata nadhifu`
 
-Format `.as`/`.asi` source files.
+Format `.as`/`.asi` source files — a real token-stream/trivia-aware formatter (see
+[Formatting and Linting](Formatting-and-Linting)), not a text transform.
 
 ```bash
 pata nadhifu              # format whole project in place
 pata nadhifu src/kuu.as   # format one file
 pata nadhifu src/         # format one directory
 pata nadhifu --kagua      # check mode — no writes, exit 1 if unformatted
+pata nadhifu --diff       # never writes; prints a unified diff of what would change
+pata nadhifu --kagua --json   # machine-readable {sawa, jumla, yamebadilishwa: [paths]}
 ```
 
-Only one path argument is accepted. Output on write mode: `imekamilika: mafaili N yalikaguliwa, M yamebadilishwa`. Check mode: `sawa: mafaili yote N yako katika muundo sahihi` (exit 0) or `format haijafuata viwango: mafaili N/M` (exit 1).
-
-See [Formatting and Linting](Formatting-and-Linting) for the formatter's real limitations (it's a line-level text transform, not AST-based).
+Only one path argument is accepted. Output on write mode: `imekamilika: mafaili N yalikaguliwa, M yamebadilishwa`. Check mode: `sawa: mafaili yote N yako katika muundo sahihi` (exit 0) or `format haijafuata viwango: mafaili N/M` (exit 1). `--diff` behaves like `--kagua` for the exit code but prints a `---`/`+++`-headed unified-diff body per changed file instead. `--json` works with either `--kagua` or the default write mode, printing `{sawa, jumla, yamebadilishwa: [<changed file paths>]}` instead of text — for CI/editor integration.
 
 ## `pata thibitisha`
 
-CI-style verification gate — checks docs, trait completeness, FFI safety, formatting, and (opt-in) test coverage.
+CI-style verification gate — checks docs, trait completeness, FFI safety, type stability against
+the last git-tag version, formatting, and (opt-in) test coverage.
 
 ```bash
 pata thibitisha
 pata thibitisha --kiwango-cha-jaribio 80
+pata thibitisha --json
 ```
 
-On success: `thibitisha: sawa`, exit 0. On failure: exit 1, naming the first problem found.
+Runs **every** check and reports all of their results, not just the first failure — a single run
+surfaces every problem instead of one at a time across repeated invocations. Text mode prints one
+`[SAWA]`/`[KOSA] <jina> - <ujumbe>` line per check; on success (all pass), `thibitisha: sawa`, exit
+0. On failure, exit 1, and the returned error message lists every failing check's name and detail.
+
+`--json` prints `{sawa, ukaguzi: [{jina, sawa, ujumbe}]}` — one entry per check
+(`nyaraka`/`ukamilifu_wa_sifa`/`usalama_wa_ffi`/`uthabiti_wa_aina`/`umbizo`, plus
+`kiwango_cha_jaribio` when `--kiwango-cha-jaribio` is passed) — for CI/editor integration.
 
 `--kiwango-cha-jaribio <0-100>` — minimum percentage of `#[jaribio]` test functions relative to public `kazi`; not enforced unless passed.
 

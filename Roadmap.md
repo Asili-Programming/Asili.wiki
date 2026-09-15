@@ -88,19 +88,7 @@ Every item verified live against the compiled `pata-cli` binary with a real clie
 
 ## What's not on the phase roadmap but matters before "production ready"
 
-Found by directly auditing the code, not from the spec — see [Production Readiness](Production-Readiness) for the full toolchain-scoped writeup:
-
-- No CI pipeline exists at all.
-- Semantic-analyzer test coverage is thin — 1 of 51 `SEM0xx` diagnostic codes has a test that deliberately triggers and asserts it; the cross-module-aware entry point `pata-cli` actually uses (`semantic_check_with_env_and_modules`) has zero direct test callers.
-- `pata-lint`'s rules are thinner than they look (LINT201's over-counting bug was found and fixed this cycle; the rest haven't had equivalent scrutiny).
-- `pata thibitisha` originally checked 2 of 6 documented things; trait-completeness and FFI-signature-safety checks have since been added for real (see Production Readiness page).
-- `pata nadhifu` (formatter) is a line-level text transform, not AST-based — can corrupt string literals containing `{`/`}`/`,`.
-
-## Recommended order of work (per implementation-status.md, not yet started)
-
-1. Fix the decimal-literal lexer bug (already re-verified as not reproducing, but tracked historically).
-2. Stand up CI — `cargo test --workspace`, `pata-lint` across `examples/`, `pata jenga` on every example project, on every push/PR.
-3. Semantic-analyzer test sweep targeting the ~50 untested `SEM0xx` codes; natural occasion to split up `analyzer.rs` (~1650 lines) and `parse.rs` (~1380 lines).
-4. Two small, known-but-not-fixed analyzer gaps (builtin-method-call fallback silently returns `Unknown` for typos; generic constructors like `kamusi()`/`kosa()`/`kasha_gc_unda()` don't propagate argument types the way `orodha`/`jozi`/`chaguo` do).
-5. Defer Phase III until per-character string indexing is added (done) and a lifetime-inference strategy is decided (done) — both prerequisites are now satisfied per the checklist above.
-6. Lower priority: DAP, a one-command install script, a broader example set (most of the 11 current examples are single-feature fixtures; `examples/astar` is the one realistic exception).
+This list decays fast as the toolchain evolves — see [Production Readiness](Production-Readiness)
+for the current, actively-maintained floor/stretch tracking (CI status, formatter safety,
+dependency fetch/resolution, `pata thibitisha`'s check list, and the full "what would make each
+`pata/` tool genuinely complete" build-out plan) rather than a second copy of the same facts here.

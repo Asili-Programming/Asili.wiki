@@ -2,18 +2,25 @@ Normative source: [docs/design/package-manager-design.md](https://github.com/vic
 
 # Package Management
 
-**Status headline: `pata ongeza` still doesn't fetch anything, but the primitives it needs now exist.** Only **path dependencies** and **locally-vendored version dependencies** actually resolve through `pata ongeza`/`pata jenga`. `pata_package::Resolver::resolve` still does no I/O beyond building a lockfile object in memory, and `pata ongeza`'s own source comment (`pata/cli/src/commands/ongeza.rs`) still says: *"writes the dependency to pata.toml and generates pata.lock, but does NOT actually download or resolve the package."* What's changed: `pata_package::fetch_git`/`hash_dir` (real git-clone + real SHA-256 content hash, `pata/package/src/fetch.rs`) now exist as library code — confirmed real and tested — but nothing in `pata/cli` calls them yet. See [issue #17](https://github.com/victorKariuki/Asili/issues/17).
+**Status headline: dependency management is real.** `pata ongeza` fetches (git clone, or a real
+local registry lookup), content-hashes what it fetched (SHA-256 over the actual bytes, not a
+`name@version` string), and `pata jenga` re-verifies that hash against `pata.lock` before every
+build — a tampered or swapped `.asili/packages/<name>/` directory is a hard build error, not a
+silent pass. Registry dependencies resolve **transitively** (a package's own declared deps are
+fetched and locked too), with real version-conflict detection across the dependency graph.
 
-## Architecture: two formats, one adapter
+## One manifest format: `pata.toml`
 
-There are, confusingly, **two manifest formats** in this codebase:
+Every Asili project — single package or workspace root — has exactly one manifest file,
+`pata.toml`, parsed with a real TOML library (`load_project_config` in
+`pata/cli/src/pipeline/project.rs` uses `toml::Table`, not a hand-rolled line scanner). Swahili
+section/key names throughout: `[jumla]`/`jina`/`toleo`/`asili`, `[chanzo]`/`kuingia`,
+`[tegemezi]`, `[jenga]`/`lengo`, and `[eneo-kazi]`/`wanachama` for workspace roots (below).
 
-1. **`pata.toml`** — the real, on-disk format every Asili project actually uses. Swahili section/key names (`[jumla]`/`jina`/`toleo`/`asili`, `[chanzo]`/`kuingia`, `[tegemezi]`, `[jenga]`/`lengo`). Parsed by a hand-rolled line scanner (`load_project_config` in `pata/cli/src/pipeline/project.rs`) — not TOML-crate parsing, not serde.
-2. **`Asili.toml`** — the format the `pata-package` library crate itself defines (English keys, serde-derived: `[package]`/`[dependencies]`/`[workspace]`). **Nothing in `pata/cli` reads or writes `Asili.toml`** — it exists only as a library-internal type, exercised by the crate's own unit tests.
-
-The CLI bridges the two with an in-memory adapter: `pata.toml`'s parsed `Dependency` enum (`Version(String)` / `Path(PathBuf)`) is converted to `pata_package::manifest::Dependency` only at the point resolution/locking actually happens, then converted back when reading `pata.lock`. The two formats were deliberately **not unified** — migrating `pata.toml` to `Asili.toml` would be a breaking change to every existing project file, and the Swahili keyword surface is part of the language's documented identity.
-
-**Update:** `pata_package::Workspace` is no longer entirely unused — `pata jenga` now calls `find_workspace_root` (`pata/cli/src/pipeline/project.rs`), which opens a `Workspace` when `Asili.toml`'s `[workspace]` table exists (confirmed via `grep`, not just the commit that added it — see `pata jenga --workspace-info`). `pata ongeza` is still not workspace-aware.
+**There is no separate `Asili.toml` file.** An earlier design had the `pata-package` library
+define a second, English-keyed manifest dialect (`[package]`/`[dependencies]`/`[workspace]`) for
+workspace declarations only. That was retired: `pata.toml` itself gained `[eneo-kazi]`, so a
+workspace root and an ordinary project share one manifest file and one syntax.
 
 ## `pata.toml` structure
 
@@ -34,28 +41,27 @@ kuingia = "src/kuu.as"
 |---|---|---|
 | `[jumla]` | `jina`, `toleo`, `asili` | Project name, version, and target language version |
 | `[chanzo]` | `kuingia` | Entrypoint source file (e.g. `src/kuu.as`) |
-| `[tegemezi]` | `<name> = "<constraint>"` | Dependencies — semver-like version string, or a path-dependency table |
+| `[tegemezi]` | `<name> = "<constraint>"` | Dependencies — semver-range constraint (`^1.2`, `>=1.0, <2.0`), or a path/git table |
 | `[jenga]` (optional) | `lengo` | Default build target (`native`/`wasm`), overridable with `pata jenga --lengo` |
+| `[eneo-kazi]` (workspace roots only) | `wanachama` | List of member directory paths, each with its own `pata.toml` |
 
-`pata njozi` scaffolds exactly this shape.
+`pata njozi` scaffolds this shape; `pata njozi --workspace` scaffolds a workspace root (see below).
 
 ## Adding a dependency: `pata ongeza`
 
 ```bash
-pata ongeza jitu
-# tegemezi 'jitu' imeongezwa
-# imekamilika: tegemezi 'jitu' = '^0.1'
-
+# Registry dependency — resolves against the local index at .asili/registry/
 pata ongeza jitu --toleo "^1.0"
+
+# Git dependency — real clone, real content hash, written as a `.pata-version` marker
+pata ongeza jitu --git https://example.com/jitu.git
 ```
 
-`--toleo` accepts a semver-like constraint; default `^0.1`. This writes/updates the `[tegemezi]` entry in `pata.toml` and regenerates `pata.lock`. **It does not fetch, download, or resolve the package from anywhere** — it's for recording a dependency you're providing another way.
-
-**Update:** real fetch/hash primitives now exist as library code — `pata_package::fetch_git`/
-`hash_dir` (`pata/package/src/fetch.rs`), a real `git2`-based clone plus a real SHA-256 content
-hash over the fetched tree. `pata ongeza` itself does not call them yet (confirmed via `grep`) —
-the building blocks exist, the command that should use them doesn't. Tracked as
-[issue #17](https://github.com/victorKariuki/Asili/issues/17).
+`--toleo` accepts a semver-range constraint; default `^0.1`. A plain `pata ongeza <lib>` writes/
+updates the `[tegemezi]` entry and resolves it against the local registry index; `--git <url>`
+clones the repo for real into `.asili/packages/<name>/` (stripping `.git/`), computes a real
+SHA-256 content hash over the fetched tree, and records both the git URL and the fetched version
+in `pata.toml`/`pata.lock`.
 
 ## Removing a dependency: `pata ondoa`
 
@@ -64,11 +70,9 @@ pata ondoa jitu
 # tegemezi 'jitu' imeondolewa
 ```
 
-Removes the `[tegemezi]` entry from `pata.toml` and the matching entry from `pata.lock`, if
-present. New this cycle — the missing counterpart to `pata ongeza`. No dedicated tests yet
-([issue #27](https://github.com/victorKariuki/Asili/issues/27)).
+Removes the `[tegemezi]` entry from `pata.toml` and the matching entry from `pata.lock`.
 
-## What actually resolves
+## What resolves, and how
 
 ### Path dependencies
 
@@ -77,54 +81,100 @@ present. New this cycle — the missing counterpart to `pata ongeza`. No dedicat
 jitu = { path = "../jitu" }
 ```
 
-Resolved directly against the filesystem — `find_module_file` (`pata/cli/src/pipeline/resolve.rs`) looks for `<path>/src/<name>.as`. No lockfile/vendoring step involved. This is the one dependency mechanism that works end-to-end today.
+Resolved directly against the filesystem — no lockfile/vendoring step, no version to choose
+between. Not walked transitively (a path dependency's own deps are resolved by `pata_core`'s
+module resolver, not the package resolver).
 
-### Locally-vendored version dependencies
+### Git dependencies
+
+```toml
+[tegemezi]
+jitu = { git = "https://example.com/jitu.git", version = "^1.2" }
+```
+
+The vendored copy under `.asili/packages/<name>/` is the only "available version" there is (no
+registry lists multiple versions of a specific git source) — its `.pata-version` marker (written
+by `pata ongeza --git`) says what was actually fetched, checked against the constraint. Not
+walked transitively (no manifest format exists yet for a vendored git tree to declare its own
+deps).
+
+### Registry dependencies — real, local, and transitive
 
 ```toml
 [tegemezi]
 jitu = "^1.0"
 ```
 
-A plain version-string dependency resolves **only if** something has already placed its source under `.asili/packages/<name>/src/<name>.as` by some out-of-band means (manually copying it there, a script, etc.) — there is no registry/fetch backend that would populate this automatically. If the vendored path isn't present, resolution falls through remaining candidates and reports `RES002` with the full list of paths it searched.
+Resolved against a real file-based index at `<root>/.asili/registry/` — one JSON file per
+package, each published version carrying a real fetchable source (git URL, or a local path for a
+`file://`-style index). The highest version satisfying the constraint is picked, fetched for real
+into `.asili/packages/<name>/` on first use, and content-hashed.
 
-Resolution order for `leta <name>`, in full: path dependency → vendored package cache (`.asili/packages/<name>/src/<name>.as`) → local `<root>/<name>.as` → `<root>/lib/<name>.as` → `<root>/lib/<name>/mod.as` → stdlib `<root>/lib/std/<name>.asi`.
+**Transitive resolution**: each published version can declare its own dependencies. Resolving a
+project's own `[tegemezi]` also walks and locks every registry dependency those packages declare,
+breadth-first — not just what the project wrote directly. Every constraint seen for a given
+package name (whether from the project itself or from two different transitive dependents)
+accumulates; a single version must satisfy all of them at once, or resolution fails with a named
+conflict rather than one dependent's requirement silently overwriting another's.
 
-### Registry and git — not implemented
+Resolution order for `leta <name>`, in full: path dependency → vendored package cache
+(`.asili/packages/<name>/src/<name>.as`) → local `<root>/<name>.as` → `<root>/lib/<name>.as` →
+`<root>/lib/<name>/mod.as` → stdlib `<root>/lib/std/<name>.asi`.
 
-- **No registry backend anywhere in this codebase.** `pata_package::Resolver::resolve` does no HTTP/network I/O at all — `pata-package`'s `Cargo.toml` has no `reqwest`/`ureq`/any HTTP dependency. A `LockedDependency`'s `source` field is set to `"registry"` or `"git"` based on whether a `git` URL was given, but nothing ever acts on that field to fetch anything — it's descriptive metadata only.
-- **No git fetching.** `DependencyTable.git`/`.branch` fields exist on the manifest type and are threaded through, but nothing clones a repository.
+## Workspaces: `[eneo-kazi]`
 
-## Lockfile (`pata.lock`) and checksums
+```toml
+# Workspace root pata.toml
+[jumla]
+jina = "mradi"
+toleo = "0.1.0"
+asili = "1.1"
 
-`pata.lock` is real TOML (`pata_package::LockFile`), generated deterministically by `write_lockfile` and consulted by `compile_project` **in preference to** `pata.toml`'s live `[tegemezi]` when present (mirroring Cargo's `Cargo.lock` precedence — a build with a lockfile resolves against the locked versions, not whatever `pata.toml` currently says).
+[eneo-kazi]
+wanachama = ["core", "lib"]
+```
 
-Structure: `version` (schema version, currently `"1"`), `locked_at` (RFC3339 timestamp), `dependencies` map (name → `{ version, checksum, path, source }`), `local_packages` map (currently always empty from the CLI's side, since `Workspace` isn't wired in).
+Each member directory (`core/`, `lib/`) has its own ordinary `pata.toml` with its own
+`[chanzo]`/`[tegemezi]`. `find_workspace_root` walks upward from a starting directory for a
+`pata.toml` with a non-empty `[eneo-kazi]`; `pata jenga --workspace-info` prints the discovered
+root and member list. `pata njozi --workspace` scaffolds this shape directly. `pata ongeza` itself
+is **not** workspace-aware yet — it still resolves against the single project's own `pata.toml`,
+so adding a dependency to a workspace member means running `pata ongeza` inside that member's own
+directory.
+
+## Lockfile (`pata.lock`), checksums, and integrity verification
+
+`pata.lock` is real TOML (`pata_package::LockFile`), generated deterministically by
+`write_lockfile` and consulted by `compile_project` **in preference to** `pata.toml`'s live
+`[tegemezi]` when present (mirroring Cargo's `Cargo.lock` precedence).
 
 ```toml
 [dependencies.hisabati]
-version = "^1.2"
-checksum = "..."
+version = "1.2.3"
+checksum = "3a7bd3e2360a3d..."  # real SHA-256 over the fetched content
+source = "registry"
 ```
 
-### Checksum: what it actually hashes
+**Content hash, not a name/version placeholder.** Every fetchable dependency (git, registry) gets
+a real SHA-256 hash (`fetch::hash_dir`) over the actual fetched file tree. Path dependencies (no
+fetchable content of their own — live local source) still get a checksum field for schema
+uniformity, but it's a hash of the name/version string, not a meaningful integrity check.
 
-```rust
-fn compute_checksum(name: &str, version: &str) -> String {
-    let input = format!("{}@{}", name, version);
-    // SHA-256, truncated to first 16 hex chars
-}
-```
+**Verified before every build, not just written once.** `pata jenga` calls
+`verify_lockfile_integrity` before compiling: it re-hashes every vendored git/registry
+dependency's on-disk content and compares against what `pata.lock` recorded at fetch time. A
+mismatch — someone hand-edited or swapped a `.asili/packages/<name>/` directory after it was
+fetched — is a hard build error naming the affected dependency and both hashes, not a silent pass.
+This is the actual security property a lockfile exists for.
 
-**This hashes the `name@version` string, not any actual package content/bytes.** It's deterministic and guards against `pata.lock` silently drifting from what `pata.toml` currently declares (same narrow role as a version pin) — but it is **not a content-integrity check**: two different directories vendored under `.asili/packages/<name>/` for the same `name@version` would produce identical checksums. A separate `workspace_checksum()` (SHA-256 over all per-dependency checksums) exists and is tested but has no caller in `pata/cli` today.
-
-A re-run of `pata jenga`/`pata ongeza` that produces a byte-identical dependency set preserves the previous `locked_at` timestamp rather than churning it.
+A re-run of `pata jenga`/`pata ongeza` that produces a byte-identical dependency set preserves the
+previous `locked_at` timestamp rather than churning it.
 
 ## Directory layout (`pata_package::Paths`)
 
 - `.asili/` — package-manager state
-- `.asili/packages/` — vendored external package sources (populated out-of-band, not by any `pata` command)
-- `.asili/kilele/` — build cache
+- `.asili/packages/` — vendored external package sources (git clones, registry fetches)
+- `.asili/registry/` — the local registry index (one JSON file per package)
 - `kilele/` — build artifacts (what `pata jenga` actually emits into)
 - `lib/`, `src/` — project source roots
 
@@ -133,10 +183,11 @@ A re-run of `pata jenga`/`pata ongeza` that produces a byte-identical dependency
 | Mechanism | Works? |
 |---|---|
 | Path dependencies (`{ path = "..." }`) | Yes — resolves directly against the filesystem |
-| Vendored version dependencies (manually placed under `.asili/packages/`) | Yes, but only if you vendor the source yourself first |
-| Lockfile generation/reuse | Yes — real TOML, deterministic, SHA-256 name@version checksums |
-| Registry-based version resolution | **No** — no registry backend exists |
-| Git dependencies | **No** — no fetch mechanism exists |
-| `pata ondoa` (remove a dependency) | Yes — writes/regenerates `pata.toml`/`pata.lock` |
-| Multi-package `[workspace]` | **Wired into `pata jenga`** (via `find_workspace_root`); `pata ongeza` still not workspace-aware |
-| `fetch_git`/`hash_dir` (real git clone + content hash) | Real code exists in `pata_package`, but **`pata ongeza` doesn't call it yet** |
+| Git dependencies (`pata ongeza --git`) | Yes — real clone, real content hash, verified at every build |
+| Registry dependencies | Yes — real local file-based index, real fetch + content hash |
+| Transitive registry dependencies | Yes — breadth-first walk with real version-conflict detection |
+| Lockfile generation/reuse/integrity verification | Yes — real TOML, deterministic, content-hash re-checked before every build |
+| `pata ondoa` (remove a dependency) | Yes |
+| Multi-package workspaces (`[eneo-kazi]` in `pata.toml`) | Yes — one manifest file/syntax for leaf and root projects |
+| Hosted/remote registry | **No** — the registry index is local/file-based only, no HTTP client anywhere in `pata-package` |
+| Workspace-aware `pata ongeza` | **No** — still resolves against the single project's own `pata.toml` |
