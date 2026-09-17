@@ -32,6 +32,7 @@ members = [
 | `/core` | Kiini | Platform-agnostic lexer, parser, AST, evaluator, diagnostics (Mwalimu error reporting) | `asili-lexer`, `asili-parser`, `asili-evaluator`, `asili-diagnostics` |
 | `/driver` | Mfumo / Dereva | Hardware/OS abstraction. **Dereva** is the internal HAL/FFI layer; **mfumo** is the high-level System API (StdLib) built on it | `asili-wasm` (only workspace member today) |
 | `/pata` | Tooling | Shared resolver/formatter core, CLI, package manager, formatter (Nadhifu), linter, LSP (Mwalimu), debugger protocol (DAP) | `pata-core`, `pata-cli`, `pata-fmt`, `pata-package`, `pata-lsp`, `pata-lint`, `pata-dap`, `asili-runner` (bin `tenda`) |
+| `/extensions/vscode` | Kiendelezi | VS Code extension: syntax highlighting, Mwalimu LSP client, bundled `pata-lsp` binary. Separate build/package tooling (`npm`/`esbuild`), not part of the Cargo workspace | n/a (npm package `asili`) |
 | `/lib` | Maktaba | Standard library (Msingi) surface and tests, docs (`.asdoc`) — not a Cargo crate | n/a |
 | `/target` | Pato | Generated binaries and intermediate `.asb` bytecode (Cargo's own build output dir, reused for the same purpose) | n/a |
 
@@ -57,7 +58,7 @@ Only `driver/wasm` is wired into the Cargo workspace today. The spec describes `
 - **fmt/** (`pata-fmt`) — the "Nadhifu" formatter for `.as`/`.asi` files: a real token-stream/trivia-aware printer (re-tokenizes with `tokenize_with_trivia`, comment-preserving, never touches string/char literal contents) — not AST-based (no end-span on AST nodes yet), but not the old naive text-replace transform either. See [Formatting-and-Linting](Formatting-and-Linting).
 - **lsp/** (`pata-lsp`) — the "Mwalimu" Language Server (tower-lsp-based), now built on `pata-core`'s shared resolver/formatter instead of its own parallel reimplementation.
 - **lint/** (`pata-lint`) — the linter (8 rules, `LINT001`-`LINT301`), configurable per-rule via `pata.toml`'s `[lint.rules]`.
-- **dap/** (`pata-dap`, bin `pata-dap`) — Debug Adapter Protocol server; protocol layer complete against a `DebugHook` trait, currently exercised by a real `MockHook` pending `core/evaluator`'s own step-through-debugging hook.
+- **dap/** (`pata-dap`, bin `pata-dap`) — Debug Adapter Protocol server. `DebugHook` (the trait it drives) is defined in `asili_evaluator::debug_hook`, not this crate — `core/` never depends on `pata/`, so the trait a `core/` type implements lives on the `core/` side, and `pata-dap` re-exports it. `RealDebugHook` is the genuine implementation `eval_stmt_impl`'s statement-execution loop calls into (real breakpoint pausing, not a mock); `MockHook` (still in this crate) remains useful independently for exercising the DAP wire protocol without a real `.as` program on disk.
 - **runner/** (`asili-runner`, binary name `tenda`) — a separate runner binary.
 
 ### `/lib` (Maktaba) breakdown

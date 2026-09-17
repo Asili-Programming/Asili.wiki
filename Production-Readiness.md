@@ -2,7 +2,7 @@ Normative source: [docs/design/pata-production-readiness.md](https://github.com/
 
 Scope: the `pata/` toolchain only (`core`, `cli`, `lsp`, `fmt`, `lint`, `package`, `runner`, `dap`). `core/` (lexer/parser/semantic analyzer/evaluator, the *language* implementation) is treated as a given — see [Roadmap](Roadmap) / `implementation-status.md` for that layer's gaps. Two tiers: a **floor** (what must be true before calling the toolchain production-ready) and a **stretch tier** (what would make it good, benchmarked against Cargo, Gleam, and Zig).
 
-**Status headline: every floor item is done.** All five floor items below are complete, verified against real source and real tests, not just commit messages. Most of the stretch tier is done too — the remaining genuine gaps are: a hosted/remote package registry (a local file-based one exists and works), full salsa-style LSP incremental resolution (partial content-hash caching exists), and `pata ongeza` being workspace-aware.
+**Status headline: every floor item is done.** All five floor items below are complete, verified against real source and real tests, not just commit messages. Most of the stretch tier is done too — the remaining genuine gaps are: full salsa-style LSP incremental resolution (partial content-hash caching exists), `pata ongeza` being workspace-aware, and the AST-based formatter's struct-field/match-arm alignment (data-safety and `--diff` are both done; layout polish isn't).
 
 ## The floor — all done
 
@@ -22,7 +22,7 @@ Ordered by leverage, not urgency. Benchmarked against Cargo, Gleam, and Zig.
 
 | # | Item | Status |
 |---|------|--------|
-| 6 | Real package registry (Gleam/Hex-style) | **Local/file-based version done; hosted/remote is the remaining gap.** `pata_package::LocalRegistry` is a real, working index (one JSON file per package, real fetchable sources) with real semver constraint solving — and, as of this update, **real transitive dependency resolution**: a registry package's own declared dependencies are fetched and locked too, with real version-conflict detection when two dependents require incompatible ranges of the same transitive package. What's still missing: a *hosted* index (no HTTP client anywhere in `pata-package` — matches the Zig precedent this doc cites, a legitimate floor without one, but still a real stretch-tier gap for a larger ecosystem). |
+| 6 | Real package registry (Gleam/Hex-style) | **Done, both local and hosted.** `pata_package::LocalRegistry` is a real, working file-based index with real semver constraint solving and real transitive dependency resolution (a registry package's own declared deps are fetched and locked too, with real version-conflict detection across dependents). A `remote_registry` module adds a hosted-over-HTTP option: `fetch_index`/`fetch_and_verify` fetch a static-file index (Cargo alternative-registry RFC minimum surface) and verify a downloaded tarball's SHA-256 before extracting, wired into `Resolver::resolve` via a new `RegistrySource::Http` variant — confirmed via a real end-to-end resolver test, not just the module existing. |
 | 7 | Wire up multi-package workspace support | **Done, and unified onto one manifest.** `pata.toml` itself gained an `[eneo-kazi]` table (`wanachama = [...]`) instead of requiring a separate `Asili.toml` file — one manifest file and one Swahili-keyed syntax for both leaf and workspace-root projects. `find_workspace_root` discovers a root by walking upward for a `pata.toml` with a non-empty `[eneo-kazi]`; `pata jenga --workspace-info` and `pata njozi --workspace` both use it. `pata ongeza` itself is still not workspace-aware (resolves against the single project's own `pata.toml`). See [Package Management](Package-Management). |
 | 8 | LSP incremental re-resolution | **Partially done.** Two real, scoped fixes: `didChangeWatchedFiles` invalidates only the specific project root(s) whose files actually changed (not the entire cross-file resolution cache), and a `didChange` whose new text hashes identically to what's cached skips re-lex/re-parse/re-analyze entirely. What's still missing: finer-grained recomputation *within* one project root on a real content change — a cache miss still re-walks that project's whole import graph from its entrypoint, no per-file salsa-style recomputation yet. Inlay hints and code actions are real, functional LSP handlers (not the earlier structurally-inert placeholders this doc once flagged). |
 | 9 | Lint rule depth | **Done for adversarial coverage; a new rule (`LINT301`, real unused-local-variable detection) shipped alongside it; per-rule configurability is done too.** 8 rules total (`LINT001`-`LINT301`), each configurable via `pata.toml`'s `[lint.rules]` table (severity, and per-rule options like `LINT101`'s line-count threshold), including disabling a rule entirely. |
@@ -48,12 +48,18 @@ doc's `pata/`-only scope.
 | 8 | `pata-lint` rule depth | **Done.** Adversarial fixture coverage, a new rule (`LINT301`), and per-rule configurability via `pata.toml`. |
 | 9 | `pata njozi` template/scaffold improvements | **Done.** `--kiasi`/`--maktaba`/`--workspace` templates, generates `.github/workflows/ci.yml`. |
 
-**DAP (Debug Adapter Protocol), added since the original plan:** a new `pata-dap` crate
-implements the DAP protocol layer (`initialize`/`launch`/`setBreakpoints`/`continue`/`stackTrace`/
-`scopes`/`variables`/etc.) against a `DebugHook` trait, currently exercised by a real `MockHook`.
-The remaining gap is entirely upstream in `core/evaluator`: real step-through debugging needs a
-hook inside the interpreter's own statement-execution loop, which doesn't exist yet — out of this
-doc's `pata/`-only scope boundary.
+**DAP (Debug Adapter Protocol), added since the original plan — done.** A new `pata-dap`
+crate implements the DAP protocol layer (`initialize`/`launch`/`setBreakpoints`/`continue`/
+`stackTrace`/`scopes`/`variables`/etc.) against a `DebugHook` trait defined in
+`asili_evaluator::debug_hook` (not in `pata-dap` itself — `core/` never depends on `pata/`, so
+the trait a `core/` type implements lives on the `core/` side, and `pata-dap` re-exports it).
+Real step-through debugging now exists: `RealDebugHook` is the genuine implementation the
+interpreter's own statement-execution loop (`eval_stmt_impl`) calls into via `Runtime::
+debug_hook`, pausing a running program at a configured breakpoint for real — not just the
+protocol-testing `MockHook` (which remains useful independently for exercising the DAP wire
+format without a real `.as` program on disk). This was the one genuinely-blocked item in the
+original plan (needed a `core/evaluator` change, out of this doc's `pata/`-only scope boundary
+at the time) — no longer blocked.
 
 `core/evaluator` bytecode-VM completion remains **externally blocked, not sequenced** — out of
 this doc's `pata/`-only scope.

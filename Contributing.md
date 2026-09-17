@@ -19,14 +19,31 @@ cargo test -p asili-evaluator --test integration -- --skip recursion_depth
 
 ## Project structure — where to make changes
 
-- **`core/`** — the language core: lexer, parser, semantic analyzer, evaluator.
+- **`core/`** — the language core: `diagnostics` (shared error/diagnostic types), `lexer`, `parser` (includes the semantic analyzer), `evaluator` (interpreter + bytecode VM + built-ins).
   - Add or extend built-in functions under `core/evaluator/src/builtins/`.
-  - Stdlib export contracts (which names a module exposes, and their type signatures) live in `pata/cli/src/pipeline/builtin_modules.rs` — keep this in sync with anything you add to `core/evaluator/src/builtins/`.
-- **`pata/`** — the CLI (`pata-cli`), runner, and LSP.
-  - Entrypoint: `pata/cli/src/main.rs`.
-  - Commands live in `commands/`; the build/resolve/run pipeline lives in `pipeline/`.
-- **`lib/std/`** — `.asi` interface stubs for the standard library. Keep these in sync with the actual built-in modules and with `builtin_modules.rs` — the stub, the export table, and the implementation are three places describing the same contract.
+  - `core/` never depends on `pata/` — a type `core/` needs to expose to `pata/` (e.g. the `DebugHook` trait `pata-dap` drives) is defined on the `core/` side and re-exported, not the other way around.
+- **`pata/`** — the toolchain, one crate per concern: `cli` (the `pata` binary), `core` (shared module resolver used by both `cli` and `lsp`), `fmt` (`pata nadhifu`), `lint` (`pata-lint`), `package` (dependency resolution/lockfile/registry), `runner` (`.asb` execution, bin `tenda`), `lsp` (Mwalimu), `dap` (Debug Adapter Protocol server).
+  - `pata-cli`'s entrypoint: `pata/cli/src/main.rs`; commands live in `commands/`, the build/resolve/run pipeline in `pipeline/`.
+- **`extensions/vscode/`** — the VS Code extension. `src/extension.ts` is the entry point; bundled with `esbuild` rather than shipping `node_modules` in the packaged `.vsix`. `make install-ext` from the repo root builds, packages, and installs it in one step.
+- **`lib/std/`** — `.asi` interface stubs for the standard library. Keep these in sync with the actual built-in modules — the stub and the implementation are two places describing the same contract.
 - **`docs/spec/`** — the formal language specification. Any spec change should be reflected in [docs/spec/CHANGELOG.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/CHANGELOG.md).
+
+## API documentation
+
+Generated API reference (for reading the code — see [Editor Support](Editor-Support) and the
+rest of this wiki for how to *use* Asili/Pata) is published at
+<https://victorkariuki.github.io/Asili/>, rebuilt automatically on every push to `main`.
+
+To build it locally:
+
+- **Rust (rustdoc):** `cargo doc --workspace --no-deps --open`. CI runs this with
+  `RUSTDOCFLAGS=-D warnings`, so a broken intra-doc link or unescaped `<T>`/`[...]` in a doc
+  comment fails the build — wrap generic syntax like `` `Kasha_GC<T>` `` in backticks, escape
+  `#[attr]`/`<placeholder>` text the same way.
+- **VS Code extension (TypeDoc):** `cd extensions/vscode/docs-tooling && npm install && npm run
+  typedoc`. TypeDoc lives in its own `docs-tooling/` package with its own pinned
+  `typescript@^5.9`, separate from the extension's real `typescript@^7.0` devDependency —
+  TypeDoc's peer-dependency range doesn't support the newer compiler yet.
 
 ## Code and style
 
