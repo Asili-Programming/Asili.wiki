@@ -129,6 +129,13 @@ Bitwise operators work on the integer representation of `Namba`.
 siyo_biti 0         # -1  (NOT)
 1 sogeza_kushoto 3  # 8   (<<)
 16 sogeza_kulia 2   # 4   (>>)
+
+# Symbolic aliases:
+12 & 10              # 8
+12 | 3               # 15
+12 ^ 10              # 6
+1 << 3               # 8
+16 >> 2              # 4
 ```
 
 Shift amounts outside `[0, 63]` are clamped silently rather than erroring:
@@ -186,8 +193,14 @@ ikiwa alama >= 90 {
 }
 ```
 
-There is no if-as-expression form — use `au_ikiwa` chains or `linganisha` when a value needs to
-come out of a conditional.
+Value-producing conditionals can be used directly in declarations:
+
+```asili
+weka daraja = ikiwa alama >= 50 { "faulu" } vinginevyo { "feli" }
+weka ujumbe = ikiwa n < 0 { "hasi" } au_ikiwa n == 0 { "sifuri" } vinginevyo { "chanya" }
+```
+
+The branches must produce compatible types.
 
 ### linganisha (pattern matching)
 

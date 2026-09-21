@@ -140,6 +140,12 @@ weka kwanza = p.kwanza()    # 3
 weka pili = p.pili()        # "nchi"
 ```
 
+Destructuring binds both values directly:
+
+```asili
+weka (jina, umri) = p
+```
+
 | Njia | Matokeo | Maelezo |
 |---|---|---|
 | `p.kwanza()` | `A` | First element of the pair |
