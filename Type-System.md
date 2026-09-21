@@ -92,6 +92,18 @@ s.urefu()          # 4  (c, a, f, é — four graphemes)
 s.biti_ngapi()     # 5  (é is two bytes in UTF-8)
 ```
 
+Common string convenience methods avoid repetitive search and counting loops:
+
+```asili
+weka s = "ha ha"
+s.tupu()             # si_kweli
+s.ina("ha")          # kweli
+s.hesabu("ha")       # 2
+"x".rudia(3)         # "xxx"
+```
+
+`hesabu` counts non-overlapping occurrences and returns `0` for an empty search string.
+
 ## Special Floating-Point Values
 
 `Namba` follows IEEE 754 semantics — these are valid `Namba` states, not error states:
