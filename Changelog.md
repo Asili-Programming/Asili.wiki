@@ -9,7 +9,7 @@ This page summarizes the implementation changelog (repository/tooling) and the s
 A large batch since 0.5.0, mostly closing out real gaps that earlier releases shipped as
 "module exists but nothing calls it" — this round wires most of them in for real.
 
-**Repository moved** to the `Asili-Programming` organization: <https://github.com/Asili-Programming/Asili>, API docs at <https://asili-programming.github.io/Asili/>. Old `victorKariuki/Asili` links redirect; the old Pages address does not.
+**Repository moved** to the `Asili-Programming` organization: <https://github.com/Asili-Programming/Asili>, API docs at <https://asili-programming.github.io/Asili/>. Old `victorKariuki/Asili` links redirect; the old Pages address does not. The VS Code extension and the browser playground moved to their own repositories, [asili-vscode](https://github.com/Asili-Programming/asili-vscode) and [asili-playground](https://github.com/Asili-Programming/asili-playground); `make install-ext` and the TypeDoc docs went with the extension.
 
 ### Added — now genuinely usable
 

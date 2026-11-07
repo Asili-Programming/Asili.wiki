@@ -32,9 +32,10 @@ members = [
 | `/core` | Kiini | Platform-agnostic lexer, parser, AST, evaluator, diagnostics (Mwalimu error reporting) | `asili-lexer`, `asili-parser`, `asili-evaluator`, `asili-diagnostics` |
 | `/driver` | Mfumo / Dereva | Hardware/OS abstraction. **Dereva** is the internal HAL/FFI layer; **mfumo** is the high-level System API (StdLib) built on it | `asili-wasm` (only workspace member today) |
 | `/pata` | Tooling | Shared resolver/formatter core, CLI, package manager, formatter (Nadhifu), linter, LSP (Mwalimu), debugger protocol (DAP) | `pata-core`, `pata-cli`, `pata-fmt`, `pata-package`, `pata-lsp`, `pata-lint`, `pata-dap`, `asili-runner` (bin `tenda`) |
-| `/extensions/vscode` | Kiendelezi | VS Code extension: syntax highlighting, Mwalimu LSP client, bundled `pata-lsp` binary. Separate build/package tooling (`npm`/`esbuild`), not part of the Cargo workspace | n/a (npm package `asili`) |
 | `/lib` | Maktaba | Standard library (Msingi) surface and tests, docs (`.asdoc`) — not a Cargo crate | n/a |
 | `/target` | Pato | Generated binaries and intermediate `.asb` bytecode (Cargo's own build output dir, reused for the same purpose) | n/a |
+
+The VS Code extension (Kiendelezi) and the browser playground live in their own repositories, [asili-vscode](https://github.com/Asili-Programming/asili-vscode) and [asili-playground](https://github.com/Asili-Programming/asili-playground), built against an Asili checkout.
 
 Only `driver/wasm` is wired into the Cargo workspace today. The spec describes `driver/posix`, `driver/win32`, and `driver/embedded` as further HAL targets, but per the README's Layout table these are **stub placeholders, not yet in the Cargo workspace** — `driver/wasm` is the only implemented driver.
 

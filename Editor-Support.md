@@ -58,22 +58,22 @@ see below):
 
 ## VS Code extension
 
-Source: `extensions/vscode/` in the main repo. Package id `asili`, publisher `asili`, version `0.2.0` at time of writing.
+Source: its own repository, [asili-vscode](https://github.com/Asili-Programming/asili-vscode). Package id `asili`, publisher `asili`, version `0.2.0` at time of writing.
 
 ### Setup
 
-- **One-shot build + install:** `make install-ext` from the repo root — builds `pata-lsp`,
-  bundles the extension with esbuild (inlines `vscode-languageclient` and its own dependencies
-  into a single `out/extension.js`, so no `node_modules` need to ship in the `.vsix`), packages
-  it, and installs it into VS Code. Also available as the **Package + install VS Code extension**
-  task in `.vscode/tasks.json`.
-- **Development:** open `extensions/vscode/` in VS Code and press **F5** (Run Extension) to
-  launch an Extension Development Host without packaging anything.
-- **Manual packaging:** `cd extensions/vscode && npm install && npx @vscode/vsce package
-  --no-dependencies` (produces `asili-<version>.vsix`), then `code --install-extension
-  asili-<version>.vsix`. `--no-dependencies` is correct here, not a workaround — esbuild already
-  inlined everything the extension needs at runtime, so there's nothing left for `vsce` to detect
-  and copy.
+The bundled language server is built from an Asili checkout (by default a sibling clone,
+`../Asili`; `ASILI_DIR` names another):
+
+- **Build:** `npm install`, `npm run build-lsp` (builds `pata-lsp` into `bin/`), `npm run compile`
+  (esbuild inlines `vscode-languageclient` and its own dependencies into a single
+  `out/extension.js`, so no `node_modules` need to ship in the `.vsix`).
+- **Development:** open the repository in VS Code and press **F5** (Run Extension) to launch an
+  Extension Development Host without packaging anything.
+- **Packaging:** `npx @vscode/vsce package --no-dependencies` (produces `asili-<version>.vsix`),
+  then `code --install-extension asili-<version>.vsix`. `--no-dependencies` is correct here, not
+  a workaround — esbuild already inlined everything the extension needs at runtime, so there's
+  nothing left for `vsce` to detect and copy.
 
 The extension starts `pata mwalimu` as the language server — make sure `pata` is on `PATH`, or configure:
 
