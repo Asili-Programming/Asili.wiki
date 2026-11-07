@@ -9,6 +9,8 @@ This page summarizes the implementation changelog (repository/tooling) and the s
 A large batch since 0.5.0, mostly closing out real gaps that earlier releases shipped as
 "module exists but nothing calls it" — this round wires most of them in for real.
 
+**Repository moved** to the `Asili-Programming` organization: <https://github.com/Asili-Programming/Asili>, API docs at <https://asili-programming.github.io/Asili/>. Old `victorKariuki/Asili` links redirect; the old Pages address does not.
+
 ### Added — now genuinely usable
 
 - **Generated API docs published to GitHub Pages** — `cargo doc` (rustdoc) + TypeDoc for the VS
