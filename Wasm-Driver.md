@@ -1,8 +1,8 @@
 # Wasm Driver
 
-The Wasm driver is `driver/wasm` (crate `asili-wasm`) — a thin layer that runs Asili source in a WebAssembly environment. Marked **done** in [implementation-status.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/implementation-status.md), verified with real execution under Node's WASI loader and wasm-bindgen JS glue, not just compilation.
+The Wasm driver is `driver/wasm` (crate `asili-wasm`) — a thin layer that runs Asili source in a WebAssembly environment. Marked **done** in [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md), verified with real execution under Node's WASI loader and wasm-bindgen JS glue, not just compilation.
 
-Source: [wasm-driver-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/wasm-driver-design.md)
+Source: [wasm-driver-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/wasm-driver-design.md)
 
 It depends directly on `asili-lexer`, `asili-parser`, and `asili-evaluator` — **no separate bytecode/codegen step**; a Wasm build still tree-walks the same AST as the native CLI.
 

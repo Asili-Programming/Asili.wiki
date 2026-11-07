@@ -1,4 +1,4 @@
-Normative source: [docs/design/mwalimu-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/mwalimu-design.md) · [docs/howto/02-use-lsp.md](https://github.com/victorKariuki/Asili/blob/main/docs/howto/02-use-lsp.md) · [docs/howto/06-use-repl.md](https://github.com/victorKariuki/Asili/blob/main/docs/howto/06-use-repl.md)
+Normative source: [docs/design/mwalimu-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/mwalimu-design.md) · [docs/howto/02-use-lsp.md](https://github.com/Asili-Programming/Asili/blob/main/docs/howto/02-use-lsp.md) · [docs/howto/06-use-repl.md](https://github.com/Asili-Programming/Asili/blob/main/docs/howto/06-use-repl.md)
 
 # Editor Support
 

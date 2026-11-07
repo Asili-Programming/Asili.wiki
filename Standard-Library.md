@@ -1,4 +1,4 @@
-Normative source: [docs/spec/05-standard-library.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/05-standard-library.md)
+Normative source: [docs/spec/05-standard-library.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/05-standard-library.md)
 
 # Standard Library
 

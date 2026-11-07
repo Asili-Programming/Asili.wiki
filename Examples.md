@@ -1,4 +1,4 @@
-All sample programs live under [`examples/`](https://github.com/victorKariuki/Asili/tree/main/examples). Each is a standalone Asili project (`pata.toml` + `src/kuu.as`) except `cross_package`, which is two packages (`mathutil` + `app`).
+All sample programs live under [`examples/`](https://github.com/Asili-Programming/Asili/tree/main/examples). Each is a standalone Asili project (`pata.toml` + `src/kuu.as`) except `cross_package`, which is two packages (`mathutil` + `app`).
 
 ## Running an example
 

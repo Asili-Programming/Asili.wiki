@@ -1,4 +1,4 @@
-Normative source: [docs/spec/06-tooling-and-ecosystem.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/06-tooling-and-ecosystem.md) · command contracts: [pata/cli/commands/*.md](https://github.com/victorKariuki/Asili/tree/main/pata/cli/commands) · how-tos: [docs/howto/](https://github.com/victorKariuki/Asili/tree/main/docs/howto)
+Normative source: [docs/spec/06-tooling-and-ecosystem.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/06-tooling-and-ecosystem.md) · command contracts: [pata/cli/commands/*.md](https://github.com/Asili-Programming/Asili/tree/main/pata/cli/commands) · how-tos: [docs/howto/](https://github.com/Asili-Programming/Asili/tree/main/docs/howto)
 
 # CLI Reference
 
@@ -254,4 +254,4 @@ Equivalent standalone binary: `pata-lsp` (after `cargo build -p pata-lsp`). See 
 
 - Every command's non-error output and messages are in Swahili (e.g. `imekamilika`, `imejengwa`, `sawa`).
 - `pata jenga`'s single-file mode (passing a `.as` path directly) works without a `pata.toml` at all — useful for quick scripts.
-- Command-level input/output/failure contracts are also tracked as design docs under [`pata/cli/commands/*.md`](https://github.com/victorKariuki/Asili/tree/main/pata/cli/commands) in the main repo, written before implementation for each command.
+- Command-level input/output/failure contracts are also tracked as design docs under [`pata/cli/commands/*.md`](https://github.com/Asili-Programming/Asili/tree/main/pata/cli/commands) in the main repo, written before implementation for each command.

@@ -1,4 +1,4 @@
-Normative source: [docs/language/01-misingi.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/01-misingi.md), [docs/language/02-kazi.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/02-kazi.md), [docs/language/03-udhibiti.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/03-udhibiti.md), [docs/language/09-waendeshaji.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/09-waendeshaji.md), and [docs/spec/03-syntax.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/03-syntax.md)
+Normative source: [docs/language/01-misingi.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/01-misingi.md), [docs/language/02-kazi.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/02-kazi.md), [docs/language/03-udhibiti.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/03-udhibiti.md), [docs/language/09-waendeshaji.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/09-waendeshaji.md), and [docs/spec/03-syntax.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/03-syntax.md)
 
 # Language Basics
 

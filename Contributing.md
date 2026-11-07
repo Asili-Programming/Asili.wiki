@@ -1,6 +1,6 @@
 # Contributing
 
-Normative source: [CONTRIBUTING.md](https://github.com/victorKariuki/Asili/blob/main/CONTRIBUTING.md)
+Normative source: [CONTRIBUTING.md](https://github.com/Asili-Programming/Asili/blob/main/CONTRIBUTING.md)
 
 Contributions are welcome. This page adapts the repository's `CONTRIBUTING.md` for the wiki; if the two ever disagree, the file in the repo wins.
 
@@ -26,13 +26,13 @@ cargo test -p asili-evaluator --test integration -- --skip recursion_depth
   - `pata-cli`'s entrypoint: `pata/cli/src/main.rs`; commands live in `commands/`, the build/resolve/run pipeline in `pipeline/`.
 - **`extensions/vscode/`** — the VS Code extension. `src/extension.ts` is the entry point; bundled with `esbuild` rather than shipping `node_modules` in the packaged `.vsix`. `make install-ext` from the repo root builds, packages, and installs it in one step.
 - **`lib/std/`** — `.asi` interface stubs for the standard library. Keep these in sync with the actual built-in modules — the stub and the implementation are two places describing the same contract.
-- **`docs/spec/`** — the formal language specification. Any spec change should be reflected in [docs/spec/CHANGELOG.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/CHANGELOG.md).
+- **`docs/spec/`** — the formal language specification. Any spec change should be reflected in [docs/spec/CHANGELOG.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/CHANGELOG.md).
 
 ## API documentation
 
 Generated API reference (for reading the code — see [Editor Support](Editor-Support) and the
 rest of this wiki for how to *use* Asili/Pata) is published at
-<https://victorkariuki.github.io/Asili/>, rebuilt automatically on every push to `main`.
+<https://asili-programming.github.io/Asili/>, rebuilt automatically on every push to `main`.
 
 To build it locally:
 
@@ -80,8 +80,8 @@ Asili uses [Git-Flow](https://github.com/nvie/gitflow) for branching.
 
 ## Specification and design changes
 
-- Language and execution semantics are normatively defined in [docs/SPECIFICATION.md](https://github.com/victorKariuki/Asili/blob/main/docs/SPECIFICATION.md) and the [docs/spec/](https://github.com/victorKariuki/Asili/tree/main/docs/spec) directory. Discuss proposed language/spec changes in an issue or PR before large edits — this is normative material, not implementation detail.
-- Design notes and rationale (non-normative) live under [docs/design/](https://github.com/victorKariuki/Asili/tree/main/docs/design). Significant tooling or architecture changes may warrant a new or updated doc there, and/or an entry in the spec changelog.
+- Language and execution semantics are normatively defined in [docs/SPECIFICATION.md](https://github.com/Asili-Programming/Asili/blob/main/docs/SPECIFICATION.md) and the [docs/spec/](https://github.com/Asili-Programming/Asili/tree/main/docs/spec) directory. Discuss proposed language/spec changes in an issue or PR before large edits — this is normative material, not implementation detail.
+- Design notes and rationale (non-normative) live under [docs/design/](https://github.com/Asili-Programming/Asili/tree/main/docs/design). Significant tooling or architecture changes may warrant a new or updated doc there, and/or an entry in the spec changelog.
 
 ## Questions
 

@@ -1,4 +1,4 @@
-Normative source: [docs/language/07-mfumo-wa-aina.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/07-mfumo-wa-aina.md), [docs/language/08-njia-za-aina.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/08-njia-za-aina.md), and [docs/spec/04-type-system.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/04-type-system.md)
+Normative source: [docs/language/07-mfumo-wa-aina.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/07-mfumo-wa-aina.md), [docs/language/08-njia-za-aina.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/08-njia-za-aina.md), and [docs/spec/04-type-system.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/04-type-system.md)
 
 # Type System
 

@@ -1,4 +1,4 @@
-Normative source: [docs/spec/05-standard-library.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/05-standard-library.md#concurrency-primitives-tenda-njia-fungo) · design docs: [concurrency-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/concurrency-design.md), [concurrency-async-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/concurrency-async-design.md)
+Normative source: [docs/spec/05-standard-library.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/05-standard-library.md#concurrency-primitives-tenda-njia-fungo) · design docs: [concurrency-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/concurrency-design.md), [concurrency-async-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/concurrency-async-design.md)
 
 # Concurrency and Async
 
@@ -13,7 +13,7 @@ Concurrency is implemented via `leta sambamba`, backed by `core/evaluator/src/bu
 
 ## Scheduling model: 1:1 OS threads
 
-A resolved decision, not a stopgap: **one Asili `tenda` spawns exactly one real OS thread** via `std::thread` — not M:N green threads multiplexed onto a scheduler. M:N would need a real cooperative/preemptive scheduler with per-thread stack growth, a substantially larger undertaking. See [docs/spec/08-resolved-decisions.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/08-resolved-decisions.md).
+A resolved decision, not a stopgap: **one Asili `tenda` spawns exactly one real OS thread** via `std::thread` — not M:N green threads multiplexed onto a scheduler. M:N would need a real cooperative/preemptive scheduler with per-thread stack growth, a substantially larger undertaking. See [docs/spec/08-resolved-decisions.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/08-resolved-decisions.md).
 
 ## The primitives
 

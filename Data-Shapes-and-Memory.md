@@ -1,8 +1,8 @@
 # Data Shapes and Memory
 
-Covers the four "data shapes" types (`Seti<T>`, `Namba_Kuu`, `Namba_Sahihi`, `Mfululizo<T>`), the opt-in `Kasha_GC<T>` managed-memory wrapper, the `Faili`/`Mkondo`/`Kumbukumbu<T>` resource handles, and the language's ownership/move model. `Seti`, `Namba_Kuu`, `Namba_Sahihi`, `Kasha_GC<T>`, and `Faili`/`Mkondo`/`Kumbukumbu<T>` are all implemented and verified with tests, per [implementation-status.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/implementation-status.md); `Mfululizo<T>` is not. Status is flagged per-section below.
+Covers the four "data shapes" types (`Seti<T>`, `Namba_Kuu`, `Namba_Sahihi`, `Mfululizo<T>`), the opt-in `Kasha_GC<T>` managed-memory wrapper, the `Faili`/`Mkondo`/`Kumbukumbu<T>` resource handles, and the language's ownership/move model. `Seti`, `Namba_Kuu`, `Namba_Sahihi`, `Kasha_GC<T>`, and `Faili`/`Mkondo`/`Kumbukumbu<T>` are all implemented and verified with tests, per [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md); `Mfululizo<T>` is not. Status is flagged per-section below.
 
-Sources: [data-shapes-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/data-shapes-design.md), [kasha-gc-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/kasha-gc-design.md), [faili-mkondo-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/faili-mkondo-design.md), [docs/spec/04-type-system.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/04-type-system.md).
+Sources: [data-shapes-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/data-shapes-design.md), [kasha-gc-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/kasha-gc-design.md), [faili-mkondo-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/faili-mkondo-design.md), [docs/spec/04-type-system.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/04-type-system.md).
 
 ## `Seti<T>` — implemented
 
@@ -34,7 +34,7 @@ Each parses a decimal-digit string via the underlying crate's own `FromStr`.
 - A plain `Namba` operand widens infallibly to match whichever big type the other side is.
 - Two `Namba_Kuu` operands (or `Namba_Kuu` mixed only with `Namba`) **stay in exact integer arithmetic** — they do not get silently promoted to decimal.
 - A `Namba_Sahihi` on either side promotes both operands to `BigDecimal`.
-- `/` and `%` by zero return `EvalError::DivByZero` (a distinct code path from ordinary `Namba` division, which no longer special-cases zero itself — see [implementation-status.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/implementation-status.md)'s division-by-zero fix, bug #8).
+- `/` and `%` by zero return `EvalError::DivByZero` (a distinct code path from ordinary `Namba` division, which no longer special-cases zero itself — see [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md)'s division-by-zero fix, bug #8).
 - `**` uses `BigInt::pow(u32)` / `BigDecimal::powi(i64)` — integer exponents only; neither crate defines a general fractional big-number power.
 
 **The semantic analyzer needed the identical extension separately** — its own `Expr::Binary`/`BinaryOp::Add` type-checking in `core/parser/src/semantic/analyzer.rs` is a wholly separate code path from the evaluator's runtime dispatch, and required its own `Namba_Kuu`/`Namba_Sahihi`-aware arm before the plain-`Namba` checks, or `weka a: Namba_Kuu = ...; a + a` would be rejected at compile time (`SEM033`) despite the evaluator supporting it fine at runtime. Likewise `Expr::Cast` type inference previously hardcoded `fallible = s.starts_with("Biti") || s.starts_with("uBiti")` (target-type-name only, no source-type awareness) — a `Namba_Kuu -> Namba` cast's static type came out as `Namba` even though the runtime value was `Chaguo(Namba)`; the analyzer now also checks the source expression's inferred type when the target is `Namba`.
@@ -187,7 +187,7 @@ No new entries were needed in the builtin-module whitelists — both already con
 
 ## Ownership and move semantics
 
-Asili uses ownership and borrowing as its default memory model, per [docs/spec/04-type-system.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/04-type-system.md):
+Asili uses ownership and borrowing as its default memory model, per [docs/spec/04-type-system.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/04-type-system.md):
 
 - Every value has a single owner; assignment and argument passing **move** ownership by default, unless the type implements `Nakala` (Copy).
 - After a move, the previous binding may no longer be used.

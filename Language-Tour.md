@@ -1,4 +1,4 @@
-Normative source: [docs/language/](https://github.com/victorKariuki/Asili/tree/main/docs/language) and [docs/spec/](https://github.com/victorKariuki/Asili/tree/main/docs/spec)
+Normative source: [docs/language/](https://github.com/Asili-Programming/Asili/tree/main/docs/language) and [docs/spec/](https://github.com/Asili-Programming/Asili/tree/main/docs/spec)
 
 # Language Tour
 

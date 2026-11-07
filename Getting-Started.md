@@ -1,4 +1,4 @@
-Normative source: [docs/howto/00-getting-started.md](https://github.com/victorKariuki/Asili/blob/main/docs/howto/00-getting-started.md)
+Normative source: [docs/howto/00-getting-started.md](https://github.com/Asili-Programming/Asili/blob/main/docs/howto/00-getting-started.md)
 
 ## Prerequisites
 
@@ -120,4 +120,4 @@ Once installed, drop the `cargo run -p pata-cli --` prefix used above and call `
 - [Examples](Examples) — runnable sample programs, from a phase-1 syntax tour to A* pathfinding.
 - [Language Tour](Language-Tour) — the language docs under `docs/language/`.
 - [CLI Reference](CLI-Reference) — the full `pata` subcommand table.
-- Full Pata command reference: [docs/spec/06-tooling-and-ecosystem.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/06-tooling-and-ecosystem.md).
+- Full Pata command reference: [docs/spec/06-tooling-and-ecosystem.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/06-tooling-and-ecosystem.md).

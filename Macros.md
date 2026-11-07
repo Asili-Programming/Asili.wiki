@@ -1,10 +1,10 @@
 # Macros (Kielelezo!)
 
-> **Status: design/spec stage — not yet implemented.** No macro syntax (`Kielelezo!`-style invocation or definition) exists anywhere in the lexer, parser, or AST — confirmed by grep across `core/lexer/src/*.rs` and `core/parser/src/*.rs`. There is no checklist entry for this subsystem in [implementation-status.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/implementation-status.md) at all — it doesn't appear in the phase checklist the way every other pending subsystem does. See [kielelezo-macros-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/kielelezo-macros-design.md) for the full design notes this page summarizes.
+> **Status: design/spec stage — not yet implemented.** No macro syntax (`Kielelezo!`-style invocation or definition) exists anywhere in the lexer, parser, or AST — confirmed by grep across `core/lexer/src/*.rs` and `core/parser/src/*.rs`. There is no checklist entry for this subsystem in [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md) at all — it doesn't appear in the phase checklist the way every other pending subsystem does. See [kielelezo-macros-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/kielelezo-macros-design.md) for the full design notes this page summarizes.
 
 ## What the spec commits to
 
-The entire normative surface, from [docs/spec/06-tooling-and-ecosystem.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/06-tooling-and-ecosystem.md):
+The entire normative surface, from [docs/spec/06-tooling-and-ecosystem.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/06-tooling-and-ecosystem.md):
 
 > **Kielelezo!** — Code-generation tools to reduce boilerplate and friction. Macro expansion and hygiene are part of the compiler pipeline; phased after parser and type checker are stable.
 
@@ -12,7 +12,7 @@ That's it — no syntax example, no distinction between declarative and procedur
 
 ## The stated precondition, and whether it actually holds
 
-[docs/spec/07-execution-and-roadmap.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/07-execution-and-roadmap.md)'s dependency notes repeat the same gate: *"Macros: Require a stable AST and hygiene story; phase after parser and type checker are stable."*
+[docs/spec/07-execution-and-roadmap.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/07-execution-and-roadmap.md)'s dependency notes repeat the same gate: *"Macros: Require a stable AST and hygiene story; phase after parser and type checker are stable."*
 
 The design doc treats this as a real, checkable claim rather than a scheduling placeholder — and finds it's not cleanly met yet:
 
@@ -39,7 +39,7 @@ The design doc recommends starting with option 2 (syntactic/gensym-style) as the
 
 **Where expansion happens in the pipeline.**
 The spec says expansion is "part of the compiler pipeline" but doesn't say where. Two candidates:
-- Between parsing and semantic analysis — macros produce ordinary AST nodes that then get type-checked normally. This is the simplest integration point given the existing `tokenize → parse_tokens → semantic_check → evaluate` pipeline structure, and has a direct precedent: `#[sharti(...)]`'s conditional-compilation filter already runs as exactly this kind of pass (see `pata/cli/src/pipeline/` and [sharti-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/sharti-design.md)) — a pass that runs between parsing and semantic analysis and prunes/transforms the `Module`.
+- Between parsing and semantic analysis — macros produce ordinary AST nodes that then get type-checked normally. This is the simplest integration point given the existing `tokenize → parse_tokens → semantic_check → evaluate` pipeline structure, and has a direct precedent: `#[sharti(...)]`'s conditional-compilation filter already runs as exactly this kind of pass (see `pata/cli/src/pipeline/` and [sharti-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/sharti-design.md)) — a pass that runs between parsing and semantic analysis and prunes/transforms the `Module`.
 - Interleaved with semantic analysis itself, for macros that need type information to decide their expansion — a much harder problem.
 
 Given the "reduce boilerplate" framing, a syntactic (pre-type-check) expansion model is almost certainly sufficient and is the design doc's default recommendation.

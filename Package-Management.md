@@ -1,4 +1,4 @@
-Normative source: [docs/design/package-manager-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/package-manager-design.md) · [docs/spec/06-tooling-and-ecosystem.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/06-tooling-and-ecosystem.md) · [docs/howto/05-add-dependency.md](https://github.com/victorKariuki/Asili/blob/main/docs/howto/05-add-dependency.md)
+Normative source: [docs/design/package-manager-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/package-manager-design.md) · [docs/spec/06-tooling-and-ecosystem.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/06-tooling-and-ecosystem.md) · [docs/howto/05-add-dependency.md](https://github.com/Asili-Programming/Asili/blob/main/docs/howto/05-add-dependency.md)
 
 # Package Management
 

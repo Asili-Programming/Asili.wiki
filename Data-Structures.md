@@ -1,4 +1,4 @@
-Normative source: [docs/language/04-muundo-data.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/04-muundo-data.md), [docs/language/08-njia-za-aina.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/08-njia-za-aina.md), and [docs/design/data-shapes-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/data-shapes-design.md)
+Normative source: [docs/language/04-muundo-data.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/04-muundo-data.md), [docs/language/08-njia-za-aina.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/08-njia-za-aina.md), and [docs/design/data-shapes-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/data-shapes-design.md)
 
 # Data Structures
 

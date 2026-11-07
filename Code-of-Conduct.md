@@ -1,6 +1,6 @@
 # Code of Conduct
 
-See also: [CODE_OF_CONDUCT.md](https://github.com/victorKariuki/Asili/blob/main/CODE_OF_CONDUCT.md) in the repository (canonical version).
+See also: [CODE_OF_CONDUCT.md](https://github.com/Asili-Programming/Asili/blob/main/CODE_OF_CONDUCT.md) in the repository (canonical version).
 
 ## Contributor Covenant Code of Conduct
 
@@ -32,7 +32,7 @@ Examples of unacceptable behavior include:
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement.
 
-**Note:** the canonical `CODE_OF_CONDUCT.md` file currently has a placeholder (`[INSERT EMAIL ADDRESS]`) where a reporting contact should go — no enforcement contact address has been published yet. Check the [repository](https://github.com/victorKariuki/Asili) (issues, maintainer profile) for the current best way to reach a maintainer until this is filled in. If you're a maintainer reading this: filling that placeholder in and updating this wiki page to match should happen together.
+**Note:** the canonical `CODE_OF_CONDUCT.md` file currently has a placeholder (`[INSERT EMAIL ADDRESS]`) where a reporting contact should go — no enforcement contact address has been published yet. Check the [repository](https://github.com/Asili-Programming/Asili) (issues, maintainer profile) for the current best way to reach a maintainer until this is filled in. If you're a maintainer reading this: filling that placeholder in and updating this wiki page to match should happen together.
 
 All complaints will be reviewed and investigated promptly and fairly.
 

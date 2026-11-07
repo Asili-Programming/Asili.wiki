@@ -2,7 +2,7 @@
 
 Asili follows a Linux-kernel-style modular layout: each top-level directory is a self-contained unit with a clear boundary, with subsystem maintainers per area (Kiini/Core, Dereva/Drivers, Pata/Tooling, Msingi/StdLib).
 
-Normative source: [docs/spec/02-architecture-and-files.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/02-architecture-and-files.md)
+Normative source: [docs/spec/02-architecture-and-files.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/02-architecture-and-files.md)
 
 ## Workspace layout
 
@@ -69,7 +69,7 @@ Only `driver/wasm` is wired into the Cargo workspace today. The spec describes `
 
 ## Execution pipeline
 
-Per [docs/spec/07-execution-and-roadmap.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/07-execution-and-roadmap.md):
+Per [docs/spec/07-execution-and-roadmap.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/07-execution-and-roadmap.md):
 
 1. **Source** — `.as` and `.asi` (UTF-8).
 2. **Lexer / Parser** — written in Rust (`asili-lexer` → `asili-parser`); produces an AST (`Module`).
@@ -77,11 +77,11 @@ Per [docs/spec/07-execution-and-roadmap.md](https://github.com/victorKariuki/Asi
 4. **Bytecode** — the pipeline nominally emits `.asb` for a VM.
 5. **Execution** — a VM for terminal/web targets; **Pata Jenga** is specced to eventually produce native binaries via LLVM.
 
-**What actually runs today (per [implementation-status.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/implementation-status.md)): `.asb` is not real bytecode.** `core/evaluator/src/asb.rs` bincode-serializes the parsed AST `Module` as-is; running an `.asb` file re-interprets that AST via the tree-walk evaluator (`asili-evaluator`), the same engine that runs source directly. A separate, genuinely-started-but-incomplete bytecode VM exists (`core/evaluator/src/bytecode.rs`, `core/evaluator/src/tir.rs`, with a real TODO trail naming which opcodes are missing), but nothing in `pata jenga`'s default pipeline ever emits `format=bytecode` — it's disconnected from the path anyone actually uses. There is no LLVM backend; native-binary codegen is unbuilt (Phase IV).
+**What actually runs today (per [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md)): `.asb` is not real bytecode.** `core/evaluator/src/asb.rs` bincode-serializes the parsed AST `Module` as-is; running an `.asb` file re-interprets that AST via the tree-walk evaluator (`asili-evaluator`), the same engine that runs source directly. A separate, genuinely-started-but-incomplete bytecode VM exists (`core/evaluator/src/bytecode.rs`, `core/evaluator/src/tir.rs`, with a real TODO trail naming which opcodes are missing), but nothing in `pata jenga`'s default pipeline ever emits `format=bytecode` — it's disconnected from the path anyone actually uses. There is no LLVM backend; native-binary codegen is unbuilt (Phase IV).
 
 Effectively, today's real pipeline is: **lex → parse → semantic analysis → (optionally serialize AST to `.asb`) → tree-walk evaluate**.
 
-Attributes (`#[...]`) are resolved in the compiler pipeline after parse, before or during codegen. Conditional compilation (`#[sharti(...)]`) determines which code is included per target — implemented as a pipeline filter pass in `pata/cli/src/pipeline/` (see [sharti-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/sharti-design.md)); notably, `driver/wasm` does **not** run this filter (see [Wasm Driver](Wasm-Driver)).
+Attributes (`#[...]`) are resolved in the compiler pipeline after parse, before or during codegen. Conditional compilation (`#[sharti(...)]`) determines which code is included per target — implemented as a pipeline filter pass in `pata/cli/src/pipeline/` (see [sharti-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/sharti-design.md)); notably, `driver/wasm` does **not** run this filter (see [Wasm Driver](Wasm-Driver)).
 
 ## Memory strategy (execution-level)
 

@@ -1,4 +1,4 @@
-Normative source: [docs/design/pata-production-readiness.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/pata-production-readiness.md)
+Normative source: [docs/design/pata-production-readiness.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/pata-production-readiness.md)
 
 Scope: the `pata/` toolchain only (`core`, `cli`, `lsp`, `fmt`, `lint`, `package`, `runner`, `dap`). `core/` (lexer/parser/semantic analyzer/evaluator, the *language* implementation) is treated as a given — see [Roadmap](Roadmap) / `implementation-status.md` for that layer's gaps. Two tiers: a **floor** (what must be true before calling the toolchain production-ready) and a **stretch tier** (what would make it good, benchmarked against Cargo, Gleam, and Zig).
 

@@ -1,4 +1,4 @@
-Normative source: [docs/design/implementation-status.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/implementation-status.md) and [docs/spec/07-execution-and-roadmap.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/07-execution-and-roadmap.md)
+Normative source: [docs/design/implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md) and [docs/spec/07-execution-and-roadmap.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/07-execution-and-roadmap.md)
 
 `implementation-status.md` is the authoritative, code-verified checklist — it explicitly supersedes an older phase-status doc, and every claim in it "was checked directly against the code, not assumed from earlier docs." This page mirrors its phase checklist. If the two sources ever disagree, trust `implementation-status.md`.
 
@@ -40,7 +40,7 @@ Normative source: [docs/design/implementation-status.md](https://github.com/vict
 
 ## Phase III — Resolution (self-hosting, borrow checker)
 
-Decision made, implementation not started. Two distinct goals bundled together: self-hosting (a compiler for Asili, written in Asili) and a runtime-enforced borrow checker (moves/borrows that actually affect program behavior, not just static diagnostics) — separable pieces of work with different blockers, per [phase3-self-hosting-borrow-checker-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/phase3-self-hosting-borrow-checker-design.md).
+Decision made, implementation not started. Two distinct goals bundled together: self-hosting (a compiler for Asili, written in Asili) and a runtime-enforced borrow checker (moves/borrows that actually affect program behavior, not just static diagnostics) — separable pieces of work with different blockers, per [phase3-self-hosting-borrow-checker-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/phase3-self-hosting-borrow-checker-design.md).
 
 - [x] **Per-character string indexing** — `Neno.herufi_kwa(i) -> Chaguo<Herufi>`, grapheme-indexed (matching `.urefu()`'s counting). This was the one genuinely missing piece of string-manipulation coverage; `.urefu()`/`.biti_ngapi()`/`.kata()`/`.gawanya()`/`.badilisha()`/`.tafuta()` already existed.
 - [x] **Lifetime-inference strategy decided**: region-based inference with a narrow, named-region (`muda M`) annotation surface, required only for the two cases the spec already names as needing explicit annotation: `Rejeo`/`Rejeo_Tenda` stored in `umbo` fields, and function returns whose reference lifetime isn't inferable from a single parameter. Proposed syntax (not yet implemented):

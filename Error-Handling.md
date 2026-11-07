@@ -1,4 +1,4 @@
-Normative source: [docs/language/05-makosa.md](https://github.com/victorKariuki/Asili/blob/main/docs/language/05-makosa.md) and [docs/spec/08-resolved-decisions.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/08-resolved-decisions.md) (section 9.8, Error propagation)
+Normative source: [docs/language/05-makosa.md](https://github.com/Asili-Programming/Asili/blob/main/docs/language/05-makosa.md) and [docs/spec/08-resolved-decisions.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/08-resolved-decisions.md) (section 9.8, Error propagation)
 
 # Error Handling
 

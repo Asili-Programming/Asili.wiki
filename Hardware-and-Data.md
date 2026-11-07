@@ -1,8 +1,8 @@
 # Hardware and Data
 
-> **Status: design/spec stage — not yet implemented.** Neither the `wazi` unsafe-block hardware surface nor the Takwimu/Safu (tensors/data) and Akili (NLP/LLM) surface has any runtime backing. No `wazi` keyword exists anywhere in the lexer or parser; none of `Kiashiria`, `Pini`, `Bafa<T>`, or the four hardware functions exist in `core/parser/src/ast.rs`'s `ValueType` enum or `core/evaluator/src/value/mod.rs`'s `Value` enum. Nothing in the codebase references `Takwimu`, `Akili`, `safu`, or `pakia` at all. See [implementation-status.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/implementation-status.md) — this doc's own "not yet started" list — for the canonical status. This page describes designed/intended architecture, not working code.
+> **Status: design/spec stage — not yet implemented.** Neither the `wazi` unsafe-block hardware surface nor the Takwimu/Safu (tensors/data) and Akili (NLP/LLM) surface has any runtime backing. No `wazi` keyword exists anywhere in the lexer or parser; none of `Kiashiria`, `Pini`, `Bafa<T>`, or the four hardware functions exist in `core/parser/src/ast.rs`'s `ValueType` enum or `core/evaluator/src/value/mod.rs`'s `Value` enum. Nothing in the codebase references `Takwimu`, `Akili`, `safu`, or `pakia` at all. See [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md) — this doc's own "not yet started" list — for the canonical status. This page describes designed/intended architecture, not working code.
 
-Sources: [wazi-hardware-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/wazi-hardware-design.md), [takwimu-akili-design.md](https://github.com/victorKariuki/Asili/blob/main/docs/design/takwimu-akili-design.md), and [docs/spec/05-standard-library.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/05-standard-library.md)'s "Hardware / Nguvu" and "Moduli ya Takwimu na Safu" sections.
+Sources: [wazi-hardware-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/wazi-hardware-design.md), [takwimu-akili-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/takwimu-akili-design.md), and [docs/spec/05-standard-library.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/05-standard-library.md)'s "Hardware / Nguvu" and "Moduli ya Takwimu na Safu" sections.
 
 ## `wazi` (unsafe blocks) and hardware primitives
 
@@ -45,7 +45,7 @@ This needs a decision before real syscall dispatch is implemented: either `sysca
 
 ## Takwimu/Safu (tensors/data) and Akili (NLP/LLM)
 
-**Not phased at all** — unlike every other unimplemented subsystem in this project's design docs, Takwimu/Safu and Akili have **no entry anywhere** in [docs/spec/07-execution-and-roadmap.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/07-execution-and-roadmap.md)'s feature–phase map (confirmed by grep — neither "Takwimu," "Akili," "safu," nor "pakia" appears there at all). Every other aspirational feature (borrow checker, data shapes, concurrency, `wazi`/hardware, macros) has at least a phase assignment and a dependency note; this doesn't. This is the earliest-stage subsystem of everything documented on this wiki.
+**Not phased at all** — unlike every other unimplemented subsystem in this project's design docs, Takwimu/Safu and Akili have **no entry anywhere** in [docs/spec/07-execution-and-roadmap.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/07-execution-and-roadmap.md)'s feature–phase map (confirmed by grep — neither "Takwimu," "Akili," "safu," nor "pakia" appears there at all). Every other aspirational feature (borrow checker, data shapes, concurrency, `wazi`/hardware, macros) has at least a phase assignment and a dependency note; this doesn't. This is the earliest-stage subsystem of everything documented on this wiki.
 
 ### What the spec describes
 

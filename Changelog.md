@@ -1,6 +1,6 @@
 # Changelog
 
-Full history: [CHANGELOG.md](https://github.com/victorKariuki/Asili/blob/main/CHANGELOG.md) and [docs/spec/CHANGELOG.md](https://github.com/victorKariuki/Asili/blob/main/docs/spec/CHANGELOG.md)
+Full history: [CHANGELOG.md](https://github.com/Asili-Programming/Asili/blob/main/CHANGELOG.md) and [docs/spec/CHANGELOG.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/CHANGELOG.md)
 
 This page summarizes the implementation changelog (repository/tooling) and the separate spec changelog (language specification). It is a condensed pointer, not a replacement — see the two files above for the complete, unabridged history.
 
@@ -119,7 +119,7 @@ else is tracked.
 - Two new project rules: no AI attribution in commits/PRs; keep the two GitHub Project boards in
   sync with real work.
 
-Full entry: [CHANGELOG.md § 0.5.0](https://github.com/victorKariuki/Asili/blob/main/CHANGELOG.md#050-pata-cli-asili-evaluator-pata-package-at-patch-bumps).
+Full entry: [CHANGELOG.md § 0.5.0](https://github.com/Asili-Programming/Asili/blob/main/CHANGELOG.md#050-pata-cli-asili-evaluator-pata-package-at-patch-bumps).
 
 ## 0.4.0
 
@@ -136,7 +136,7 @@ Full entry: [CHANGELOG.md § 0.5.0](https://github.com/victorKariuki/Asili/blob/
 - **`pata thibitisha`** gained trait-completeness and FFI-safety checks.
 - **`pata nadhifu`** rewritten from naive string-replace to a real token-stream pretty-printer.
 
-New `examples/mkondo_server/`, `examples/http_server/`. Full detail: [Networking and HTTP](Networking-and-HTTP), [CHANGELOG.md § 0.4.0](https://github.com/victorKariuki/Asili/blob/main/CHANGELOG.md#040-coreevaluator-corelexer-coreparser-pata-cli-pata-fmt-pata-lsp).
+New `examples/mkondo_server/`, `examples/http_server/`. Full detail: [Networking and HTTP](Networking-and-HTTP), [CHANGELOG.md § 0.4.0](https://github.com/Asili-Programming/Asili/blob/main/CHANGELOG.md#040-coreevaluator-corelexer-coreparser-pata-cli-pata-fmt-pata-lsp).
 
 ## 0.3.0
 
@@ -155,7 +155,7 @@ New `examples/mkondo_server/`, `examples/http_server/`. Full detail: [Networking
 - `pata thibitisha`'s doc-coverage check was incorrectly flagging the newly-seeded `Inasomeka`/`Inandikika` traits as missing documentation.
 - `mfumo::sikiliza_ishara`/`rejesha_ishara` had a return-type contract violation on non-Unix platforms (declared `Tupu`, actually returned `Tokeo`); both platforms now consistently return `Tokeo<Tupu, Neno>`.
 
-Full entry with all technical detail: [CHANGELOG.md § 0.3.0](https://github.com/victorKariuki/Asili/blob/main/CHANGELOG.md#030).
+Full entry with all technical detail: [CHANGELOG.md § 0.3.0](https://github.com/Asili-Programming/Asili/blob/main/CHANGELOG.md#030).
 
 ## Prior versions (condensed)
 

@@ -4,7 +4,7 @@
 
 - **Types:** primitives (`Namba`, `Neno`, `Ukweli`), collections (`Orodha<T>`, `Kamusi<K,V>`), `Chaguo<T>`, `Tokeo<T,E>`, structs and impls (`shughuli ya`).
 - **Stdlib:** modular built-ins — msingi, mfumo, majira, matumizi, faili, hisabati, runtime, syscall, kiungo, sambamba — plus `lib/std` interface stubs.
-- **Spec:** [docs/SPECIFICATION.md](https://github.com/victorKariuki/Asili/blob/main/docs/SPECIFICATION.md) and [docs/spec/](https://github.com/victorKariuki/Asili/tree/main/docs/spec) define the language and execution model.
+- **Spec:** [docs/SPECIFICATION.md](https://github.com/Asili-Programming/Asili/blob/main/docs/SPECIFICATION.md) and [docs/spec/](https://github.com/Asili-Programming/Asili/tree/main/docs/spec) define the language and execution model.
 
 ## Quick start
 
@@ -69,4 +69,4 @@ If `pata` is installed on your `PATH` (`make install` or `./sh/install.sh`), dro
 
 ## License
 
-GNU General Public License v2.0 — see [LICENSE](https://github.com/victorKariuki/Asili/blob/main/LICENSE).
+GNU General Public License v2.0 — see [LICENSE](https://github.com/Asili-Programming/Asili/blob/main/LICENSE).
