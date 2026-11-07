@@ -8,7 +8,7 @@ Normative source: [docs/design/implementation-status.md](https://github.com/Asil
 - **`Mfululizo<T>`** — blocked on real reference semantics (see Phase III), deliberately not given an `Rc`-based stopgap.
 - **Full borrow checker (runtime backing)** — the semantic analyzer enforces move/borrow rules at compile time (SEM040–044); the evaluator still clones everything (`eval/expr.rs:217`'s `BorrowImm`/`BorrowMut` TODO). No actual aliasing exists at runtime.
 - **Self-hosting** — not started, gated on the borrow-checker work above.
-- **DAP (debugger)** — not started.
+- **DAP (debugger)** — `pata-dap`: launch, breakpoints, continue, step over/in/out, pause, variables, `setVariable`, `evaluate` (names and literals), restart; `attach` refused. Open: conditional breakpoints, a real call-stack view, program output as `output` events. See `docs/design/dap-later.md`.
 - **`kiungo` (FFI)** and **`syscall`** — both documented stubs (Phase IV).
 - **Real bytecode VM** — `.asb` is a bincode-serialized AST re-interpreted by the tree-walk evaluator, not real bytecode; a separate bytecode VM (`bytecode.rs`/`tir.rs`) exists but is incomplete and nothing in `pata jenga`'s default pipeline emits it.
 - **CI pipeline** — none exists (`.github/workflows/` is untracked as of this writing — confirmed absent when `implementation-status.md` was written).
@@ -36,7 +36,7 @@ Normative source: [docs/design/implementation-status.md](https://github.com/Asil
 - [x] Mwalimu (LSP) — substantially more built than its own design doc used to claim: completion, goto-def, references, rename, workspace symbols all exist, not just diagnostics/hover.
 - [x] `Faili`/`Mkondo`/`Kumbukumbu<T>` — resource handles, previously spec'd but entirely unimplemented until this phase. `Faili`/`Mkondo` close their OS handle on scope exit via a real `Drop` impl on the handle wrapper (not an `Env`-level hook — `Env::pop_scope` bypasses `Env::drop`). Not opt-in — available via `leta faili`/`leta mfumo` (`Kumbukumbu<T>` always in scope via `msingi`), unlike `Kasha_GC<T>`. Satisfy `Inasomeka`/`Inandikika` by fiat, not via a checked `impl`.
 - [x] **Sifa (traits) — method-signature completeness.** `TraitDecl` carries real method signatures (`sifa X { kazi f(self: Self) -> T }`); every `shughuli ya Target kwa/: Trait` is checked against that list (`SEM105` on a missing/mismatched method). Deliberately no trait-object/dyn dispatch. Fixed a real bug found along the way: the `kwa`-keyword impl syntax had `target`/`trait_name` swapped, so `kwa`-style trait impls never dispatched at all (the `:`-colon syntax was always correct). `Inasomeka`/`Inandikika` are seeded built-in traits (like `Chaguo`/`Tokeo`); `Faili`/`Mkondo` satisfy them by fiat since builtin `ValueType`s dispatch through hardcoded Rust match arms that never reach the `module.impls` lookup.
-- [ ] DAP (debugger) — not started
+- [x] DAP (debugger) — see `docs/design/dap-later.md` (open: conditional breakpoints, call-stack view, program output routing)
 
 ## Phase III — Resolution (self-hosting, borrow checker)
 

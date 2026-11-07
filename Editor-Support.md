@@ -30,7 +30,7 @@ Per `mwalimu-design.md`, which notes the LSP is "substantially more built than [
 | Signature help | Parameter hints while typing a call |
 | Document formatting | Format the active file (wraps `pata nadhifu`'s logic) |
 
-**Not implemented:** DAP (debugging) — a separate protocol/server, not started; see `docs/design/dap-later.md`.
+**Debugging (DAP):** a separate server, `pata-dap` — launch a single `.as` file, line breakpoints, continue, step over/in/out, pause, variables, `setVariable` (scalar locals), `evaluate` (visible names and literals), restart; `attach` is refused. Not yet: conditional breakpoints, a multi-frame call stack, routing the program's output into `output` events (it currently shares the DAP stdout stream). See `docs/design/dap-later.md`.
 
 ## Running it
 

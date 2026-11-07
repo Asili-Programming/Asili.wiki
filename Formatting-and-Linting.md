@@ -2,7 +2,7 @@ Normative source: [docs/howto/03-format-code.md](https://github.com/Asili-Progra
 
 # Formatting and Linting
 
-Three separate tools cover code quality: `pata nadhifu` (formatter), `pata-lint` (style/best-practice linter, also wired into diagnostics via Mwalimu), and `pata thibitisha` (CI-style publishing gate).
+Three `pata` subcommands cover code quality: `pata nadhifu` (formatter), `pata kagua` (style/best-practice linter, the `pata-lint` rules, also wired into diagnostics via Mwalimu), and `pata thibitisha` (CI-style publishing gate).
 
 ## `pata nadhifu` — formatter
 
@@ -30,15 +30,17 @@ Two subtler bugs were also found and fixed along the way, worth knowing about if
 
 ---
 
-## `pata-lint` — linter
+## `pata kagua` — linter
 
-Runs standalone (`pata-lint <path>`) or via `pata_lint::lint_source` — also invoked as part of Mwalimu's on-type diagnostics (lex/parse/semantic/**lint** all run on each edit) and as part of `pata thibitisha`'s pipeline indirectly through the compile step.
+Runs the `pata-lint` rules (`pata_lint::lint_source_with_config`) as `pata kagua [njia]` — they also run as part of Mwalimu's on-type diagnostics (lex/parse/semantic/**lint** all run on each edit). There is no separate `pata-lint` binary.
 
 ```bash
-pata-lint src/kuu.as
-pata-lint .                # recurse a directory (skips kilele/)
-pata-lint --makosa-tu src/ # errors only, suppress lint-stage warnings
+pata kagua src/kuu.as
+pata kagua                   # the current directory, recursively (skips kilele/ and hidden dirs)
+pata kagua --makosa-tu src/  # errors only, suppress lint-stage warnings
 ```
+
+Each finding prints as `<file>:<line>:<column> (<code>): <message>`; a clean file prints `✓ <file> - hakuna tatizo lililopatikana`. Exit 1 when a file can't be read or parsed (the rest are still linted) and, without `--makosa-tu`, when any finding is reported; exit 2 for a bad argument. CI runs `pata kagua --makosa-tu` over every example.
 
 `.asi` interface-stub files are always skipped by directory recursion — they're bare signatures for `InterfaceRegistry`'s lenient line-based reader, not full `.as` grammar, so the real parser would always reject them.
 

@@ -16,6 +16,7 @@ All commands are subcommands of the `pata` binary (`cargo run -p pata-cli -- <cm
 | [`pata ongeza`](#pata-ongeza) | Add a dependency to `pata.toml` |
 | [`pata ondoa`](#pata-ondoa) | Remove a dependency from `pata.toml` |
 | [`pata nadhifu`](#pata-nadhifu) | Format `.as`/`.asi` source |
+| [`pata kagua`](#pata-kagua) | Lint `.as` source (`LINT001`–`LINT301`) |
 | [`pata thibitisha`](#pata-thibitisha) | CI-style verification gate |
 | [`pata mwalimu`](#pata-mwalimu) | Start the Mwalimu LSP server |
 
@@ -213,6 +214,18 @@ pata nadhifu --kagua --json   # machine-readable {sawa, jumla, yamebadilishwa: [
 ```
 
 Only one path argument is accepted. Output on write mode: `imekamilika: mafaili N yalikaguliwa, M yamebadilishwa`. Check mode: `sawa: mafaili yote N yako katika muundo sahihi` (exit 0) or `format haijafuata viwango: mafaili N/M` (exit 1). `--diff` behaves like `--kagua` for the exit code but prints a `---`/`+++`-headed unified-diff body per changed file instead. `--json` works with either `--kagua` or the default write mode, printing `{sawa, jumla, yamebadilishwa: [<changed file paths>]}` instead of text — for CI/editor integration.
+
+## `pata kagua`
+
+Lint `.as` sources with the `pata-lint` rules (see [Formatting and Linting](Formatting-and-Linting) for the rule table), configured by the nearest `pata.toml`'s `[lint.rules]`.
+
+```bash
+pata kagua                   # current directory, recursively
+pata kagua src/kuu.as        # one file
+pata kagua --makosa-tu src/  # errors only, hiding lint-stage (ukaguzi) warnings
+```
+
+One path at most. Findings print as `<file>:<line>:<column> (<code>): <message>`. Exit 1 when a file can't be read or parsed, or (without `--makosa-tu`) on any finding; exit 2 for an unknown flag, a second path, or a path that is neither a file nor a directory.
 
 ## `pata thibitisha`
 

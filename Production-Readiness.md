@@ -45,7 +45,7 @@ doc's `pata/`-only scope.
 | 5 | `pata thibitisha` type-stability check | **Done.** Git-tag (`v<toleo>`) baseline diff, reachable via the check now running as part of every `thibitisha` invocation (not gated behind an unused flag). |
 | 6 | `pata jaribu` full build-out | **Done.** Parallel execution (`--nyuzi-za-jaribio`), per-test timeout (`--muda`), `#[kabla]`/`#[baada]` setup/teardown fixtures, `--json` structured output, real line-level coverage instrumentation (`--chanjo`). |
 | 7 | Mwalimu full build-out | **Partially done.** Inlay hints and code actions are real and functional. Full salsa-style incremental resolution remains open (stretch item 8). DAP (debugger) shipped as a separate crate (below), not as part of this item. |
-| 8 | `pata-lint` rule depth | **Done.** Adversarial fixture coverage, a new rule (`LINT301`), and per-rule configurability via `pata.toml`. |
+| 8 | `pata-lint` rule depth (run as `pata kagua`) | **Done.** Adversarial fixture coverage, a new rule (`LINT301`), and per-rule configurability via `pata.toml`. |
 | 9 | `pata njozi` template/scaffold improvements | **Done.** `--kiasi`/`--maktaba`/`--workspace` templates, generates `.github/workflows/ci.yml`. |
 
 **DAP (Debug Adapter Protocol), added since the original plan — done.** A new `pata-dap`
@@ -57,9 +57,11 @@ Real step-through debugging now exists: `RealDebugHook` is the genuine implement
 interpreter's own statement-execution loop (`eval_stmt_impl`) calls into via `Runtime::
 debug_hook`, pausing a running program at a configured breakpoint for real — not just the
 protocol-testing `MockHook` (which remains useful independently for exercising the DAP wire
-format without a real `.as` program on disk). This was the one genuinely-blocked item in the
-original plan (needed a `core/evaluator` change, out of this doc's `pata/`-only scope boundary
-at the time) — no longer blocked.
+format without a real `.as` program on disk). Stepping (`next`/`stepIn`/`stepOut`, by call
+depth), `pause`, `setVariable` (scalar locals), `evaluate` (visible names and literals) and
+`restart` work too, with `stopped`/`exited`/`terminated` events; `attach` is refused, since only a
+debug build launched by the debugger can be debugged. Open gaps: single-file `launch`, a
+one-frame `stackTrace`, and the program's output sharing the DAP stdout stream.
 
 `core/evaluator` bytecode-VM completion remains **externally blocked, not sequenced** — out of
 this doc's `pata/`-only scope.
