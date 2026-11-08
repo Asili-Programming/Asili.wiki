@@ -4,6 +4,8 @@ Normative source: [CONTRIBUTING.md](https://github.com/Asili-Programming/Asili/b
 
 Contributions are welcome. This page adapts the repository's `CONTRIBUTING.md` for the wiki; if the two ever disagree, the file in the repo wins.
 
+The project website, with the learning path and the playground, is at <https://asili-programming.github.io>.
+
 ## Development setup
 
 1. Clone the repository and open the workspace root.

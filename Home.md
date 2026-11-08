@@ -6,6 +6,8 @@
 - **Stdlib:** modular built-ins — msingi, mfumo, majira, matumizi, faili, hisabati, runtime, syscall, kiungo, sambamba — plus `lib/std` interface stubs.
 - **Spec:** [docs/SPECIFICATION.md](https://github.com/Asili-Programming/Asili/blob/main/docs/SPECIFICATION.md) and [docs/spec/](https://github.com/Asili-Programming/Asili/tree/main/docs/spec) define the language and execution model.
 
+Website (Swahili and English, with a browser playground): <https://asili-programming.github.io>
+
 ## Quick start
 
 Prerequisite: a Rust toolchain (e.g. [rustup](https://rustup.rs/)).
