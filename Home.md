@@ -71,4 +71,4 @@ If `pata` is installed on your `PATH` (`make install` or `./sh/install.sh`), dro
 
 ## License
 
-GNU General Public License v2.0 — see [LICENSE](https://github.com/Asili-Programming/Asili/blob/main/LICENSE).
+Apache License, Version 2.0 — see [LICENSE](https://github.com/Asili-Programming/Asili/blob/main/LICENSE).

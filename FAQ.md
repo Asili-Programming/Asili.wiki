@@ -29,7 +29,7 @@ The name is deliberate: each stage is framed as diagnosing and resolving "fricti
 
 ## What license is Asili under?
 
-**GNU General Public License v2.0** (GPLv2), confirmed by the `LICENSE` file at the repository root and stated in the README.
+**Apache License, Version 2.0**, confirmed by the `LICENSE` file at the repository root and stated in the README.
 
 ## Can I write Asili code in English?
 
