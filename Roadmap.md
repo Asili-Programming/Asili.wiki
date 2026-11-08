@@ -9,7 +9,7 @@ Normative source: [docs/design/implementation-status.md](https://github.com/Asil
 - **Full borrow checker (runtime backing)** — the semantic analyzer enforces move/borrow rules at compile time (SEM040–044); the evaluator still clones everything (`eval/expr.rs:217`'s `BorrowImm`/`BorrowMut` TODO). No actual aliasing exists at runtime.
 - **Self-hosting** — not started, gated on the borrow-checker work above.
 - **DAP (debugger)** — `pata-dap`: launch, breakpoints, continue, step over/in/out, pause, variables, `setVariable`, `evaluate` (names and literals), restart; `attach` refused. Open: conditional breakpoints, a real call-stack view, program output as `output` events. See `docs/design/dap-later.md`.
-- **`kiungo` (FFI)** and **`syscall`** — both documented stubs (Phase IV).
+- **`kiungo` (FFI)** and **`syscall`** — both documented stubs (Phase IV); `syscall` is now gated by `#[wazi]`.
 - **Real bytecode VM** — `.asb` is a bincode-serialized AST re-interpreted by the tree-walk evaluator, not real bytecode; a separate bytecode VM (`bytecode.rs`/`tir.rs`) exists but is incomplete and nothing in `pata jenga`'s default pipeline emits it.
 - **CI pipeline** — none exists (`.github/workflows/` is untracked as of this writing — confirmed absent when `implementation-status.md` was written).
 - **Trait-object/dyn dispatch** — deliberately out of scope; `Sifa` disambiguates method dispatch and gates completeness, not a generically-typed "any Sifa" value.
@@ -63,7 +63,8 @@ Decision made, implementation not started. Two distinct goals bundled together: 
 Partially started — concurrency landed ahead of the spec's own phase placement.
 
 - [x] **Concurrency (`tenda`/`njia`/`fungo`) — implemented**, despite the spec's Phase IV placement (kept under Phase IV here to match the spec's phase numbering; it's the one out-of-order exception). 1:1 OS-thread model (`std::thread`), not M:N green threads — a deliberate, recorded decision, not a stopgap. A spawned function's return value does not cross back through `subiri_tenda` (`Tokeo<Tupu, Neno>` only — success/panic); results flow through `njia`. `Kasha_GC<T>`/`Faili`/`Mkondo` are rejected from crossing the thread boundary at all (checked recursively) via a new `SendValue` type — a structural, compiler-checked `Send`-safe mirror of `Value`, chosen over `unsafe impl Send` on soundness/maintenance grounds. `fungo`'s `.funga()`/`.fungua()` needed `parking_lot`/`lock_api` for real manual lock/unlock spanning two separate calls.
-- [ ] **`syscall`** — raw syscall stub (`core/evaluator/src/builtins/syscall.rs`), callable from anywhere via `leta syscall` with no `wazi`-block gating, even though the spec positions raw hardware/syscall access as `wazi`-only. Always returns `Anuani(0)` today; needs a gating decision before real dispatch is implemented.
+- [x] **`syscall` is gated** — a call needs a `#[wazi]` function (SEM121; a `#[wazi]` function may not also be `#[salama]`, SEM122). The `wazi { ... }` block form is not implemented, and the call is still a stub that returns `Anuani(0)`.
+- [x] **Virtual board `ubao`** — pins and a clock in the host, with pin calls gated by `#[wazi]`. Not a device driver.
 - [ ] `kiungo` (FFI) — documented stub: `core/evaluator/src/builtins/kiungo.rs` unconditionally returns `Err` from both exported functions, `TODO(Phase IV)` re: `libloading`. Correctly scoped to this phase.
 - [ ] Real bytecode — `.asb` is a bincode-serialized AST `Module`, re-interpreted via the tree-walk evaluator at "run" time, not real bytecode. A separate, incomplete bytecode VM (`bytecode.rs`, `tir.rs`) exists with a documented TODO trail of missing opcodes, but nothing in `pata jenga`'s default pipeline emits `format=bytecode`.
 

@@ -19,7 +19,8 @@ Asili's stdlib is split into **Msingi** (core, `no_std`-compatible, default-impo
 | `majira` | System | Time | `sasa`, `majira`, `sekunde`, `kutoka_sekunde`, `umbiza`, `lala` | Implemented |
 | `runtime` | System | Runtime info | `toleo`, `jina_os`, `arch`, `ni_debug`, `ni_wasm`, `mazingira`, `muda_wa_kuanza` | Implemented |
 | `sambamba` | System | Concurrency | `tenda`, `subiri_tenda`, `njia`, `fungo` | Implemented (see [Concurrency and Async](Concurrency-and-Async)) |
-| `syscall` | System | Raw syscall access | (stub) | **Status: stub only** — see implementation-status.md |
+| `syscall` | System | Raw syscall access | `syscall` (needs a `#[wazi]` grant, SEM121) | **Status: stub only** — the grant is enforced; the call returns `0` |
+| `ubao` | System | Virtual board: pins and a clock in the host, for teaching and tests | `ubao_andika`, `ubao_soma` (need `#[wazi]`), `ubao_subiri`, `ubao_saa` | Implemented on `develop`, not in a tagged release |
 | `kiungo` | System | FFI | `saza_kiungo`, `wito_kiungo` | **Status: stub only** — both exported functions unconditionally return `Err` |
 | `safu`/`pakia` | Data | Tensors, linear algebra, data loading | `safu.umbo`, `safu.zao_dot`, `safu.geuza`, `pakia.csv`, `pakia.jozi` | Design-only — spec'd in `05-standard-library.md`, not confirmed implemented |
 
@@ -138,6 +139,33 @@ See the dedicated [Concurrency and Async](Concurrency-and-Async) page for `tenda
 ## Data / Takwimu na Safu (design-only)
 
 Tensor/linear-algebra primitives (`safu.umbo`, `safu.zao_dot`, `safu.geuza`, `safu.kawaida`, `safu.gradienti`) and data loading (`pakia.csv`, `pakia.jozi`, `pakia.gawanya`) are described in the spec's "Moduli ya Takwimu na Safu" section. **Status: not confirmed implemented** — treat as design surface, not a working module, unless verified against current source.
+
+## Ubao (virtual board)
+
+A host-side board: pins and a clock that exist only in the process, so a run is reproducible. `leta ubao` brings in:
+
+| Function | Meaning |
+|---|---|
+| `ubao_andika(pini: Namba, hali: Ukweli) -> Tupu` | Drive pin `pini`. Needs a `#[wazi]` grant. |
+| `ubao_soma(pini: Namba) -> Ukweli` | Read pin `pini` from the scenario's scripted levels (`SIYO_KWELI` where the scenario says nothing). Needs a `#[wazi]` grant. |
+| `ubao_subiri(ms: Namba) -> Tupu` | Advance the board clock by `ms` milliseconds. No wall time. |
+| `ubao_saa() -> Namba` | The board clock in milliseconds, from 0 at the start of each run. |
+
+```asili
+leta ubao
+
+#[wazi]
+kazi kuu(hoja: Orodha<Neno>) -> Tupu {
+    ubao_andika(3, kweli)
+    ubao_subiri(10)
+    weka a = ubao_soma(3)
+    chapisha("saa " + (ubao_saa() kama Neno) + " ms")
+}
+```
+
+Every pin write, pin read and clock step is an event (number, kind, pin, level, time). A negative pin, or a level that is not `Ukweli`, is an error. In the browser playground the events reach the Bodi pepe panel.
+
+**Status:** implemented on `develop`. The design is in [`peripheral-io-design.md`](https://github.com/Asili-Programming/Asili/blob/develop/docs/design/peripheral-io-design.md); on a device, pins are not yet driven.
 
 ## Hardware / Nguvu (inside `wazi`, design-only)
 

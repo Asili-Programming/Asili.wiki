@@ -13,6 +13,13 @@ A large batch since 0.5.0, mostly closing out real gaps that earlier releases sh
 
 ### Added — now genuinely usable
 
+- **Virtual board `ubao`** ([Standard Library](Standard-Library#ubao-virtual-board)): pins and a clock in the
+  host (`ubao_andika`, `ubao_soma`, `ubao_subiri`, `ubao_saa`), with scripted pin levels and an event
+  for each step. The browser playground draws the board from those events.
+- **`#[wazi]` grant**: `syscall` and the board's pin calls can only be called from a function marked
+  `#[wazi]` (SEM121); a `#[wazi]` function may not also be `#[salama]` (SEM122). The `wazi { ... }`
+  block form is not in the language yet.
+
 - **Generated API docs published to GitHub Pages** — `cargo doc` (rustdoc) + TypeDoc for the VS
   Code extension, rebuilt on every push to `main` at <https://victorkariuki.github.io/Asili/>.
   See [Contributing](Contributing#api-documentation).

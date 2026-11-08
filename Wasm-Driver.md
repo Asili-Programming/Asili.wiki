@@ -4,7 +4,7 @@ The Wasm driver is `driver/wasm` (crate `asili-wasm`) — a thin layer that runs
 
 Source: [wasm-driver-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/wasm-driver-design.md)
 
-It depends directly on `asili-lexer`, `asili-parser`, and `asili-evaluator` — **no separate bytecode/codegen step**; a Wasm build still tree-walks the same AST as the native CLI.
+It depends directly on `asili-lexer`, `asili-parser`, and `asili-evaluator`. Each program is lowered to bytecode and compiled by `nguvu` into a wasm module of its own, which the page instantiates beside the build (`globalThis.asili_nguvu_load`). There is no tree-walking interpreter in either target.
 
 ## Two targets, one crate
 
