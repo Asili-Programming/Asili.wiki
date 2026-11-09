@@ -29,6 +29,8 @@ cargo run -p pata-cli -- jenga --tenda
 | `kasha_gc` | Opt-in reference-counted shared wrapper `Kasha_GC<T>`: `.shirikisha()` to share, `.idadi()` for refcount, `.pata()`/`.weka()` for access, refcount drops on `tupa`. | `Kasha_GC<T>`, reference counting |
 | `sambamba` | Concurrency primitives: `tenda` (real OS-thread spawn), `njia()` (channel, `tx`/`rx`), `fungo` (mutex) with explicit `funga`/`fungua` locking; also shows that `Kasha_GC<T>` cannot cross into a `tenda`-spawned thread. | `tenda`, `subiri_tenda`, `njia`/`NjiaTx`/`NjiaRx`, `fungo` |
 | `cross_package` | A `[tegemezi]` path dependency: package `app` imports a struct and a public constant from sibling package `mathutil` via `leta mathutil`. | `[tegemezi]` path deps, `leta <package>`, `umma` (public) visibility |
+| `habari-esp32` | Builds strict code for Xtensa LX6 and links it into an ESP-IDF firmware that prints over serial. | ESP32 target, `#[salama]`, firmware linking |
+| `blink-esp32` | Drives and reads an ESP32 GPIO pin, waits and measures elapsed time using `ubao`; firmware entry point is Asili `#[wazi] kuu`. | `ubao`, GPIO, device clock, ESP-IDF |
 | `sifa` | Trait (`sifa`) method-signature completeness checking via `shughuli ya X kwa Trait`. | `sifa`, trait conformance checking |
 | `astar` | A* pathfinding over a 5×5 grid: Manhattan-distance heuristic, open list as `Orodha<Jozi<Namba,Namba>>`, g-costs/parents as `Kamusi<Neno,Namba>`/`Kamusi<Neno,Neno>` keyed by stringified coordinates, path reconstruction by walking `parents` back to the start. | `Kamusi`, `Jozi`, nested `wakati` loops, `?` indexing, string-keyed maps as a workaround for tuple keys |
 

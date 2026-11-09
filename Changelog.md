@@ -13,6 +13,9 @@ A large batch since 0.5.0, mostly closing out real gaps that earlier releases sh
 
 ### Added — now genuinely usable
 
+- **ESP32 device target and hardware `ubao`** — strict functions compile to Xtensa LX6 objects;
+  ESP-IDF firmware can use Asili's `#[wazi] kuu`, GPIO pins and real-time clock/wait functions.
+  See [CLI Reference](CLI-Reference) and [Hardware and Data](Hardware-and-Data).
 - **Virtual board `ubao`** ([Standard Library](Standard-Library#ubao-virtual-board)): pins and a clock in the
   host (`ubao_andika`, `ubao_soma`, `ubao_subiri`, `ubao_saa`), with scripted pin levels and an event
   for each step. The browser playground draws the board from those events.
@@ -89,6 +92,8 @@ A large batch since 0.5.0, mostly closing out real gaps that earlier releases sh
 
 ### Fixed
 
+- **Sudoku benchmark portability** — falls back to the host runner if the musl Rust target is
+  installed but its cross-compiler is missing.
 - `asili-evaluator`'s `wasm32-unknown-unknown` (browser) build — a stale `getrandom` feature pin
   broke it after the `rand` 0.10 upgrade; found while building the playground example.
 - `pata-fmt`'s tab-indent mode had a latent spurious-extra-space bug, only surfaced once

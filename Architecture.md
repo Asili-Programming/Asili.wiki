@@ -6,50 +6,43 @@ Normative source: [docs/spec/02-architecture-and-files.md](https://github.com/As
 
 ## Workspace layout
 
-The Cargo workspace root lists 13 members across three top-level directories:
+The Cargo workspace root lists 18 members across `core/`, `pata/`, and `driver/`:
 
 ```toml
 [workspace]
 members = [
-  "core/diagnostics",
-  "core/lexer",
-  "core/parser",
-  "core/evaluator",
-  "pata/core",
-  "pata/cli",
-  "pata/fmt",
-  "pata/package",
-  "pata/runner",
-  "pata/lsp",
-  "pata/lint",
-  "pata/dap",
-  "driver/wasm",
+  "core/diagnostics", "core/lexer", "core/parser", "core/trace",
+  "core/evaluator", "core/mtandao",
+  "pata/core", "pata/package", "pata/config", "pata/cli", "pata/fmt",
+  "pata/lsp", "pata/lint", "pata/runner", "pata/runner/mem", "pata/dap",
+  "driver/wasm", "driver/kifaa",
 ]
 ```
 
 | Directory | Swahili name | Role | Crate name(s) |
 |---|---|---|---|
-| `/core` | Kiini | Platform-agnostic lexer, parser, AST, evaluator, diagnostics (Mwalimu error reporting) | `asili-lexer`, `asili-parser`, `asili-evaluator`, `asili-diagnostics` |
-| `/driver` | Mfumo / Dereva | Hardware/OS abstraction. **Dereva** is the internal HAL/FFI layer; **mfumo** is the high-level System API (StdLib) built on it | `asili-wasm` (only workspace member today) |
-| `/pata` | Tooling | Shared resolver/formatter core, CLI, package manager, formatter (Nadhifu), linter, LSP (Mwalimu), debugger protocol (DAP) | `pata-core`, `pata-cli`, `pata-fmt`, `pata-package`, `pata-lsp`, `pata-lint`, `pata-dap`, `asili-runner` (bin `tenda`) |
+| `/core` | Kiini | Platform-agnostic lexer, parser, AST, evaluator, diagnostics (Mwalimu error reporting) | `asili-lexer`, `asili-parser`, `asili-evaluator`, `asili-diagnostics`, `asili-mtandao`, `asili-trace` |
+| `/driver` | Mfumo / Dereva | Hardware/OS abstraction and device runtime | `asili-wasm`, `asili-kifaa` |
+| `/pata` | Tooling | Shared resolver/formatter core, CLI, package manager, formatter (Nadhifu), linter, LSP (Mwalimu), debugger protocol (DAP) | `pata-core`, `pata-config`, `pata-cli`, `pata-fmt`, `pata-package`, `pata-lsp`, `pata-lint`, `pata-dap`, `asili-runner` (bin `tenda`), `asili-mem` |
 | `/lib` | Maktaba | Standard library (Msingi) surface and tests, docs (`.asdoc`) — not a Cargo crate | n/a |
 | `/target` | Pato | Generated binaries and intermediate `.asb` bytecode (Cargo's own build output dir, reused for the same purpose) | n/a |
 
 The VS Code extension (Kiendelezi) and the browser playground live in their own repositories, [asili-vscode](https://github.com/Asili-Programming/asili-vscode) and [asili-playground](https://github.com/Asili-Programming/asili-playground), built against an Asili checkout.
 
-Only `driver/wasm` is wired into the Cargo workspace today. The spec describes `driver/posix`, `driver/win32`, and `driver/embedded` as further HAL targets, but per the README's Layout table these are **stub placeholders, not yet in the Cargo workspace** — `driver/wasm` is the only implemented driver.
+`driver/wasm` and `driver/kifaa` are Cargo workspace members. The ESP32 device code generator is part of `core/evaluator`; it emits objects that ESP-IDF links directly.
 
 ### `/core` (Kiini) breakdown
 
 - **lexer/** (`asili-lexer`) — tokenizes Swahili input from `.as` and `.asi` files.
 - **parser/** (`asili-parser`) — generates the AST; internally split into cursor (token stream), parse (statements/expressions), and semantic (types + analyzer, `core/parser/src/semantic/`). Integration tests live under `core/parser/tests/`.
-- **evaluator/** (`asili-evaluator`) — tree-walking engine that processes the parsed `Module` (see the pipeline note below on what `.asb` actually contains). Integration tests live under `core/evaluator/tests/`.
+- **evaluator/** (`asili-evaluator`) — lowers programs to bytecode and runs them as native code through `nguvu`: x86-64/AArch64, strict-function device objects for Cortex-M/ESP32, or wasm modules in the browser. There is no interpreter or fallback; unsupported lowering is a build error. Integration tests live under `core/evaluator/tests/`.
 - **diagnostics/** (`asili-diagnostics`) — the "Mwalimu" error-reporting system (context map / diagnostic codes like `SEM0xx`, `PAR0xx`, `RES0xx`).
 
 ### `/driver` (Mfumo) breakdown
 
-- **wasm/** (`asili-wasm`) — the only implemented driver. Depends directly on `asili-lexer`, `asili-parser`, `asili-evaluator`; no separate bytecode/codegen step. See [Wasm Driver](Wasm-Driver) for the full dual-target design.
-- **posix/**, **win32/**, **embedded/** — described in the spec as Linux/macOS syscalls, Windows syscalls, and bare-metal HAL (`.asm` generation) respectively, but not present as buildable crates today.
+- **wasm/** (`asili-wasm`) — browser/WASI driver. See [Wasm Driver](Wasm-Driver) for the dual-target design.
+- **kifaa/** (`asili-kifaa`) — `no_std` Cortex-M device runtime. ESP32 object code is emitted by `nguvu` and needs no Asili runtime library.
+- **posix/**, **win32/**, **embedded/** — documented platform/HAL areas, not separate workspace crates.
 
 ### `/pata` (Tooling) breakdown
 
@@ -70,17 +63,12 @@ Only `driver/wasm` is wired into the Cargo workspace today. The spec describes `
 
 ## Execution pipeline
 
-Per [docs/spec/07-execution-and-roadmap.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/07-execution-and-roadmap.md):
-
-1. **Source** — `.as` and `.asi` (UTF-8).
-2. **Lexer / Parser** — written in Rust (`asili-lexer` → `asili-parser`); produces an AST (`Module`).
-3. **Semantic analysis / type checker** — strict-but-inferred (TypeScript-style), `core/parser/src/semantic/analyzer.rs`.
-4. **Bytecode** — the pipeline nominally emits `.asb` for a VM.
-5. **Execution** — a VM for terminal/web targets; **Pata Jenga** is specced to eventually produce native binaries via LLVM.
-
-**What actually runs today (per [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md)): `.asb` is not real bytecode.** `core/evaluator/src/asb.rs` bincode-serializes the parsed AST `Module` as-is; running an `.asb` file re-interprets that AST via the tree-walk evaluator (`asili-evaluator`), the same engine that runs source directly. A separate, genuinely-started-but-incomplete bytecode VM exists (`core/evaluator/src/bytecode.rs`, `core/evaluator/src/tir.rs`, with a real TODO trail naming which opcodes are missing), but nothing in `pata jenga`'s default pipeline ever emits `format=bytecode` — it's disconnected from the path anyone actually uses. There is no LLVM backend; native-binary codegen is unbuilt (Phase IV).
-
-Effectively, today's real pipeline is: **lex → parse → semantic analysis → (optionally serialize AST to `.asb`) → tree-walk evaluate**.
+The execution path is **source → lex/parse → semantic analysis → typed bytecode → `nguvu`**.
+`pata jenga` emits a native image for x86-64/AArch64, strict-function ELF objects for Cortex-M
+or ESP32, and wasm for the browser target. The runner compiles native code in memory if a
+compatible image is absent; there is no interpreter or fallback, and a construct that cannot be
+lowered fails the build. Native host operations share the language's semantics in
+`eval/ops.rs`, `eval/methods.rs` and `eval/pattern.rs`.
 
 Attributes (`#[...]`) are resolved in the compiler pipeline after parse, before or during codegen. Conditional compilation (`#[sharti(...)]`) determines which code is included per target — implemented as a pipeline filter pass in `pata/cli/src/pipeline/` (see [sharti-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/sharti-design.md)); notably, `driver/wasm` does **not** run this filter (see [Wasm Driver](Wasm-Driver)).
 
@@ -88,7 +76,10 @@ Attributes (`#[...]`) are resolved in the compiler pipeline after parse, before 
 
 - **Standard mode:** ownership and borrowing by default, deterministic drop of owned values and resources. Allocation failure → **Abort** (no `Tokeo` returned) unless a stricter allocator is configured.
 - **Managed/GC modules (optional):** reference counting or tracing GC may be provided as opt-in library modules (e.g. `Kasha_GC<T>`), layered on top of the ownership model rather than replacing it. See [Data Shapes and Memory](Data-Shapes-and-Memory).
-- **Embedded (planned):** static allocation, packed structs, `no_std` core library, no GC — not implemented; no embedded compilation target exists yet.
+- **Embedded targets:** strict functions compile for Cortex-M and ESP32. Cortex-M uses the
+  `no_std` runtime in `driver/kifaa`; ESP32 firmware links the emitted object directly and does
+  not need an Asili runtime library. This does not imply the designed pointer/allocator APIs are
+  implemented.
 
 ## File and artifact conventions
 
@@ -98,7 +89,7 @@ Attributes (`#[...]`) are resolved in the compiler pipeline after parse, before 
 | `.asi` | Asili interface (headers / Sifa declarations) | Author |
 | `pata.toml` | Project manifest (metadata, dependencies) | Author |
 | `pata.lock` | Lockfile for deterministic builds | Tool |
-| `.asb` | Asili bytecode (VM input) — in practice, a bincode-serialized AST `Module`, see above | Tool |
+| `.asb` | Asili bytecode (native backend input) | Tool |
 | `.asm` | Asili assembly (debug / `pata jenga --nguvu`) | Tool |
 | `.asdoc` | Documentation templates for `pata maelezo` | Author / Tool |
 
@@ -106,9 +97,9 @@ Attributes (`#[...]`) are resolved in the compiler pipeline after parse, before 
 
 | Phase | Name | Focus |
 |---|---|---|
-| I | Catalyst | Rust-based interpreter, terminal REPL, basic Pata — **done** |
+| I | Catalyst | Rust-based lexer, parser, semantic analysis, terminal REPL, basic Pata — **done** |
 | II | Synthesis | LSP (Mwalimu), Wasm support, managed/GC module (opt-in) — **done** |
 | III | Resolution | Self-hosting (compiler written in Asili), borrow checker — **decided, not built** |
-| IV | Nguvu | LLVM backend, embedded targets, manual memory, concurrency — **concurrency done; rest not started/stubbed** |
+| IV | Nguvu | Native backend and Cortex-M/ESP32 device targets; concurrency and device codegen implemented, FFI/manual memory remain incomplete or stubbed |
 
 See [Roadmap](Roadmap) for the full phase-by-phase checklist.

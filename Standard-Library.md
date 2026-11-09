@@ -20,7 +20,7 @@ Asili's stdlib is split into **Msingi** (core, `no_std`-compatible, default-impo
 | `runtime` | System | Runtime info | `toleo`, `jina_os`, `arch`, `ni_debug`, `ni_wasm`, `mazingira`, `muda_wa_kuanza` | Implemented |
 | `sambamba` | System | Concurrency | `tenda`, `subiri_tenda`, `njia`, `fungo` | Implemented (see [Concurrency and Async](Concurrency-and-Async)) |
 | `syscall` | System | Raw syscall access | `syscall` (needs a `#[wazi]` grant, SEM121) | **Status: stub only** — the grant is enforced; the call returns `0` |
-| `ubao` | System | Virtual board: pins and a clock in the host, for teaching and tests | `ubao_andika`, `ubao_soma` (need `#[wazi]`), `ubao_subiri`, `ubao_saa` | Implemented on `develop`, not in a tagged release |
+| `ubao` | System | Virtual board in host/tests; ESP32 GPIO and real clock on device | `ubao_andika`, `ubao_soma` (need `#[wazi]`), `ubao_subiri`, `ubao_saa` | Implemented; ESP32 device path |
 | `kiungo` | System | FFI | `saza_kiungo`, `wito_kiungo` | **Status: stub only** — both exported functions unconditionally return `Err` |
 | `safu`/`pakia` | Data | Tensors, linear algebra, data loading | `safu.umbo`, `safu.zao_dot`, `safu.geuza`, `pakia.csv`, `pakia.jozi` | Design-only — spec'd in `05-standard-library.md`, not confirmed implemented |
 

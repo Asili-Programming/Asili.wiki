@@ -36,8 +36,8 @@ Flags (from the CLI's own usage string, `pata/cli/src/commands/jenga.rs`):
 |---|---|
 | `--tenda` | After building, run `kuu` with any trailing arguments |
 | `--pato <njia>` | Output directory (default `kilele/`) |
-| `--namna <dev\|release\|embedded>` | Build profile — **not yet implemented** (accepted but has no effect) |
-| `--lengo <lengo>` | Build target (e.g. `native`, `wasm`); overrides `pata.toml`'s `[jenga] lengo`; default `native` |
+| `--namna <dev\|release\|embedded>` | `dev` (default) or `release`; `embedded` is rejected as not implemented |
+| `--lengo <lengo>` | Build target: `native` (default), `wasm`, `cortex-m` or `esp32`; overrides `[jenga] lengo`. Device targets emit strict-function ELF objects and a C header; ESP32 uses Xtensa LX6 and supports `ubao` GPIO/clock calls. |
 | `--workspace-info` | Display workspace member information from `pata.toml`'s `[eneo-kazi]` table and exit (no build) |
 | `--muda` | Print phase-latency timings (compile/emit) after a successful build |
 | `--msaada` | Show usage |

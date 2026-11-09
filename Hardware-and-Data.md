@@ -1,6 +1,6 @@
 # Hardware and Data
 
-> **Status: partly implemented.** A `#[wazi]` function attribute is enforced (SEM121, SEM122): `syscall` and the virtual board's pin calls (`ubao_andika`, `ubao_soma`, see [Standard Library](Standard-Library)) run only inside one. The `wazi { ... }` block keyword does not exist yet, and none of `Kiashiria`, `Pini`, `Bafa<T>`, or the other hardware functions exist in `core/parser/src/ast.rs`'s `ValueType` enum or `core/evaluator/src/value/mod.rs`'s `Value` enum; the Takwimu/Safu and Akili surface has no runtime backing at all. Nothing in the codebase references `Takwimu`, `Akili`, `safu`, or `pakia` at all. See [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md) — this doc's own "not yet started" list — for the canonical status. This page describes designed/intended architecture, not working code.
+> **Status: partly implemented.** The analyzer enforces `#[wazi]` grants (SEM121, SEM122); the virtual `ubao` board and its ESP32 GPIO/clock implementation are real. The `wazi { ... }` block keyword and the spec's `Kiashiria`, `Pini`, `Bafa<T>`, accelerator, allocation and address-of APIs are not implemented. Takwimu/Safu and Akili still have no runtime backing. See [implementation-status.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/implementation-status.md) for verified status.
 
 Sources: [wazi-hardware-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/wazi-hardware-design.md), [takwimu-akili-design.md](https://github.com/Asili-Programming/Asili/blob/main/docs/design/takwimu-akili-design.md), and [docs/spec/05-standard-library.md](https://github.com/Asili-Programming/Asili/blob/main/docs/spec/05-standard-library.md)'s "Hardware / Nguvu" and "Moduli ya Takwimu na Safu" sections.
 
@@ -21,27 +21,25 @@ Phase IV per the roadmap. `wazi` is Asili's unsafe-block equivalent — the expl
 | `Pini` | typed GPIO pin handle (input/output) | typed hardware handle |
 | `Bafa<T>` | contiguous, alignment-guaranteed buffer for accelerators | typed hardware handle |
 
-This is earlier-stage than the data-shapes work (`Mfululizo`/`Seti`/etc. — see [Data Shapes and Memory](Data-Shapes-and-Memory)): there isn't even a placeholder TODO comment naming these as pending `Value` variants. No type-level recognition exists yet at all.
+The spec-named pointer and typed hardware handles still have no type-level representation. The `ubao` board provides the current GPIO interface; see [Standard Library](Standard-Library).
 
-### An existing inconsistency worth knowing: `syscall` has no `wazi` gate today
+### `syscall` gate
 
-`core/evaluator/src/builtins/syscall.rs` registers a raw `syscall(nr, a, b, c)` builtin — conceptually adjacent to the "hardware-level control inside `wazi` blocks" the spec describes, though not literally named in its hardware-primitives list. It's a stub today (`FIXME(Phase IV): always returns Anuani(0) — no actual syscall is issued`), but **nothing about its wiring restricts it to a `wazi` context**: it's registered like any other builtin module function, reachable from anywhere via `leta syscall`, with no unsafe-block requirement and no special diagnostic.
-
-This needs a decision before real syscall dispatch is implemented: either `syscall` gets re-gated to require a `wazi` block once one exists (a breaking change, however unlikely given it currently does nothing), or `wazi`'s scope needs to be understood as narrower than "all raw hardware/syscall access."
+`syscall(nr, a, b, c)` is gated by the analyzer: it can only be called from a `#[wazi]` function (SEM121). It remains a stub (`FIXME(Phase IV)`: returns `Anuani(0)` without issuing a syscall).
 
 ### Open design questions
 
 - **What does `wazi { ... }` actually change, mechanically?** Two candidate shapes: (1) a lexical scope that relaxes semantic-analyzer checks — e.g. allows `Kiashiria` operations otherwise rejected — which would need the analyzer to track "are we inside `wazi`" as scope state, similar to how it already tracks `loop_depth` for `vunja`/`endelea` validity (a real existing precedent in `core/parser/src/semantic/analyzer.rs`); or (2) a capability/permission gate at the function-call level, where certain builtins simply refuse to be called outside a `wazi` context, checked at the call site rather than by relaxing static checks. These have genuinely different implementation shapes.
 - **`Kiashiria` vs. the existing `Anuani` type.** `Value::Anuani(u64)` ("raw memory address, used by syscall and kiungo") already exists and is used by exactly the two stubs (`syscall`, `kiungo`) that `wazi`-gated code would plausibly use. Open question: is `Kiashiria` meant to be a new, distinct type, or is `Anuani` actually the spec's `Kiashiria` under a different name (the same naming-discrepancy pattern found between the spec's `sambamba` and the implemented `tenda`/`subiri_tenda` — see [Concurrency-and-Async](Concurrency-and-Async))? If they're meant to converge, `Anuani` should be renamed or the spec updated, rather than shipping two overlapping types.
-- **`Pini`/`Bafa<T>` are inherently platform-specific.** GPIO pin access has no meaning on a desktop/server target — these types only make sense for an embedded target, which per the roadmap's own Phase IV framing doesn't exist yet either (no LLVM backend, no embedded-target build configuration anywhere in the repo). Implementing `Pini`/`Bafa<T>`/`piga_pini` against the current desktop/server-only tree-walk evaluator would have nothing real underneath to control.
+- **`Pini`/`Bafa<T>` remain platform-specific design work.** Cortex-M and ESP32 device targets now exist, and `ubao` provides GPIO access on ESP32. Decide whether these typed handles add anything to the existing `ubao` interface before introducing another GPIO surface.
 - **`tenga_kumbukumbu` and the existing allocator-failure model.** The execution-and-roadmap spec's "Embedded / strict mode" section already specifies that allocation failure should surface as `Tokeo<Tupu, Kosa>` in strict/embedded configurations — `tenga_kumbukumbu`'s return type should follow that already-resolved convention rather than inventing a separate error-handling story for manual allocation.
 
 ### Recommended order of work, if this phase starts
 
-1. Resolve the `Anuani`/`Kiashiria` naming question and the `syscall`-gating question — both cheap to settle now, expensive to leave ambiguous once real logic exists.
+1. Resolve the `Anuani`/`Kiashiria` naming question; the `syscall`-gating concern is resolved by the existing `#[wazi]` analyzer check.
 2. Decide the `wazi` mechanism (static relaxation vs. runtime capability check).
 3. `vuta_vifaani`/`anwani_ya`/`tenga_kumbukumbu` — the three hardware functions that don't need an embedded target to make sense (an accelerator, an address-of operator, and manual heap allocation are all meaningful on desktop/server) — can be implemented once (1) and (2) are settled.
-4. `Pini`/`Bafa<T>`/`piga_pini` (the GPIO/embedded-specific surface) should wait for an actual embedded compilation target to exist.
+4. Revisit `Pini`/`Bafa<T>`/`piga_pini` against the working device targets and `ubao` API before adding a second GPIO surface.
 
 ## Takwimu/Safu (tensors/data) and Akili (NLP/LLM)
 
